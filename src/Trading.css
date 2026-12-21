@@ -1,0 +1,1990 @@
+/* The trading workspace.
+   Two columns that fill the pane: the conversation you author strategies in on
+   the left, the state of your money on the right. Neither scrolls the other —
+   reading a backtest should not lose your place in the chat.
+
+   Inherits the app palette from App.css, so a theme change reaches here. */
+
+.tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The row has to be constrained too, and this is the whole bug behind "no
+     page scrolls". A grid row defaults to auto, so the workspace grew past
+     this element's height instead of being bounded by it — `overflow: hidden`
+     then clipped the overflow, and the child that was supposed to scroll never
+     had a height small enough to need to. Every trading view sits inside this
+     one element, which is why it affected all of them. */
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ========================================================================
+   Left — the conversation
+   ======================================================================== */
+
+.tr-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--surface);
+}
+/* The conversation gets a readable column rather than the whole window. Text
+   set to 1600 pixels wide is not a feature. */
+.tr-chat-msgs > *, .tr-chat-head, .tr-composer { max-width: 860px; width: 100%; margin-inline: auto; }
+
+.tr-chat-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  flex: none;
+}
+
+.tr-chat-msgs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tr-msg { display: flex; flex-direction: column; gap: 3px; }
+.tr-who {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.tr-msg.agent .tr-who { color: var(--accent); }
+.tr-body { white-space: pre-wrap; line-height: 1.55; }
+.tr-msg.you .tr-body {
+  background: var(--raised);
+  border-radius: 10px;
+  padding: 9px 13px;
+}
+
+.tr-thinking {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+/* The empty state does real work: it teaches the shape of a good prompt. */
+.tr-welcome { display: flex; flex-direction: column; gap: 14px; }
+.tr-welcome p { margin: 0; }
+.tr-examples { display: flex; flex-direction: column; gap: 8px; }
+.tr-example {
+  text-align: left;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+.tr-example:hover { color: var(--ink); border-color: var(--accent); }
+
+/* The approval card, inline in the conversation. Accented because it is the
+   one thing in this app that asks for a decision about money. */
+.tr-policy {
+  border: 1px solid var(--accent);
+  border-radius: 11px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  background: var(--bg);
+}
+.tr-policy-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tr-policy p { margin: 0; }
+.tr-approved {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.tr-composer {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tr-composer textarea { width: 100%; resize: vertical; }
+.tr-composer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ========================================================================
+   Right — the workspace
+   ======================================================================== */
+
+.tr-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  /* Fill the row rather than being sized by content, so tr-workbody's
+     `flex: 1; overflow-y: auto` has something definite to divide. */
+  height: 100%;
+}
+
+/* One strip carrying the three facts you should never have to hunt for:
+   whether the money is real, what it is worth, and how to stop. */
+/* The reference header is a fixed 66px, sticky, and translucent — the page
+   scrolls under it rather than starting below a solid band. */
+.tr-top {
+  flex: none;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #16304a;
+  background: #07111dcc;
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.tr-top-equity { display: flex; flex-direction: column; line-height: 1.2; }
+.tr-top-equity small { font-size: 10px; color: var(--faint); }
+.tr-top-equity b { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.tr-spacer { flex: 1; }
+.tr-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 3px;
+}
+/* Never leave anyone unsure whether the money is real. */
+.tr-badge {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.tr-workbody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tr-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 10px;
+}
+.tr-tabs button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tr-tabs button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.tr-count {
+  font-size: 0.72rem;
+  background: var(--raised);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.tr-integrity-bad {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--err);
+}
+
+/* --- the live quote ------------------------------------------------------ */
+
+.tr-ticker {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.tr-price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- numbers ------------------------------------------------------------- */
+
+.tr-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 9px;
+}
+.tr-tile {
+  padding: 14px 16px;
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+/* Tabular figures so a column of money lines up and a changing price does not
+   make the row jitter. */
+.tr-tile b { font-size: 24px; margin: 4px 0; font-variant-numeric: tabular-nums; }
+
+/* --- strategy rows -------------------------------------------------------- */
+
+.tr-rows { display: flex; flex-direction: column; gap: 4px; }
+.tr-rowitem {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.tr-rowitem.on { border-color: var(--sel-line); background: #0c2d5f; }
+.tr-rowname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tr-rowname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-flag {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  flex: none;
+}
+.tr-flag.pos { background: var(--accent-soft); color: var(--accent); }
+
+/* --- cards --------------------------------------------------------------- */
+
+.tr-card {
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.tr-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tr-prose { margin: 0; white-space: pre-wrap; color: var(--muted); line-height: 1.6; }
+.tr-row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.tr-row input { flex: 1; min-width: 190px; }
+.tr-token { font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.85rem; }
+
+/* The rendered policy. Monospace because it is a specification being agreed
+   to, not prose — the alignment carries meaning. */
+.tr-summary {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px 15px;
+  overflow-x: auto;
+}
+
+/* --- decisions ------------------------------------------------------------ */
+
+.tr-decision {
+  display: flex;
+  gap: 11px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  border-radius: 9px;
+  padding: 11px 15px;
+  background: var(--surface);
+  border-left: 3px solid var(--line);
+}
+.tr-decision b { font-size: 0.75rem; letter-spacing: 0.07em; }
+.tr-decision.buy { border-left-color: var(--accent); }
+.tr-decision.buy b { color: var(--accent); }
+.tr-decision.sell { border-left-color: var(--err); }
+.tr-decision.sell b { color: var(--err); }
+.tr-decision.hold b { color: var(--muted); }
+
+/* --- notes ---------------------------------------------------------------- */
+
+.tr-note {
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+.tr-note ul { margin: 6px 0 0; padding-left: 18px; }
+.tr-note li { margin-bottom: 4px; }
+.tr-note.warn { border-color: var(--warn-line); background: var(--warn-bg); }
+.tr-note.err { border-color: var(--err); color: var(--err); background: var(--err-bg); }
+
+.ok { color: var(--accent); }
+.bad { color: var(--err); }
+.warn-ink { color: var(--warn-ink); }
+
+button.ghost { background: transparent; color: var(--muted); }
+button.ghost:hover { color: var(--accent); }
+button.danger { border-color: var(--err); color: var(--err); background: transparent; }
+button.danger:hover { background: var(--err-bg); }
+/* Tripped: impossible to miss. */
+button.danger.on { background: var(--err); color: #1a0f0d; font-weight: 700; }
+
+.tr-check { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.tr-check input { width: auto; padding: 0; }
+
+/* --- activity log --------------------------------------------------------- */
+
+.tr-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.tr-log li {
+  display: grid;
+  grid-template-columns: 145px 210px 1fr;
+  gap: 12px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.tr-log li:nth-child(odd) { background: var(--raised); }
+
+.tr-caveats summary { cursor: pointer; color: var(--muted); font-size: 0.87rem; }
+.tr-caveats ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.87rem; }
+.tr-caveats li { margin-bottom: 6px; }
+
+.tr-integrity {
+  padding: 6px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.tr-integrity.bad { border-color: var(--err); background: var(--err-bg); }
+
+/* --- setup ---------------------------------------------------------------- */
+
+.tr-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.tr-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  color: var(--faint);
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+}
+.tr-steps li.now { color: var(--ink); background: var(--raised); }
+.tr-steps li.done { color: var(--accent); }
+.tr-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: 0.74rem;
+}
+.tr-steps li.done .tr-step-n { background: var(--accent-soft); border-color: var(--accent); }
+.tr-steps li.now .tr-step-n { border-color: var(--accent); color: var(--accent); }
+
+.tr-addr { display: flex; gap: 8px; align-items: center; }
+.tr-addr code {
+  flex: 1;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+/* A revealed private key gets its own alarming treatment — and must be
+   selectable, because the surrounding note is not. */
+.tr-key {
+  display: block;
+  margin: 8px 0;
+  word-break: break-all;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  background: #1a0f0d;
+  padding: 10px 12px;
+  border-radius: 6px;
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: text;
+}
+.tr-note p { margin: 6px 0; }
+.tr-kv { display: flex; justify-content: space-between; gap: 16px; font-size: 0.91rem; }
+.tr-facts { gap: 6px; }
+
+/* Typing an address is legitimate but riskier, so it is collapsed — present
+   for the people who need it, not offered as an equal choice. */
+.tr-paste { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.tr-paste summary { cursor: pointer; color: var(--muted); font-size: 0.89rem; }
+.tr-paste p { margin: 10px 0; }
+.tr-paste input { width: 100%; margin-bottom: 8px; }
+
+/* On a narrow window the split stops helping and the chat goes on top. */
+@media (max-width: 880px) {
+  .tr { grid-template-columns: minmax(0, 1fr); grid-template-rows: 45% minmax(0, 1fr); }
+  .tr-chat { border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .tr-log li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* --- account identity ----------------------------------------------------- */
+
+/* The owner address is the account that will hold your money. It is shown in
+   full, never truncated, so you can read every character and check it against
+   what your wallet says. */
+.tr-acct { display: flex; flex-direction: column; gap: 5px; }
+.tr-acct-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tr-verified {
+  font-size: 0.74rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.tr-unverified {
+  font-size: 0.74rem;
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.tr-facts { gap: 13px; }
+
+/* --- choosing a connection route ------------------------------------------ */
+
+/* Two transports, presented as equals. Neither is "the secure one" — they end
+   at the same signature check — so the labels describe what each REACHES and
+   what each COSTS, which is the only difference that matters. */
+.tr-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.tr-way {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--raised);
+}
+.tr-way.on { border-color: var(--accent); background: var(--accent-soft); }
+.tr-way-note { font-size: 0.72rem; color: var(--faint); margin-top: 3px; }
+
+.tr-wc { display: flex; flex-direction: column; gap: 11px; align-items: flex-start; }
+.tr-wc p { margin: 0; }
+.tr-wc input { flex: 1; min-width: 220px; }
+.tr-qr {
+  width: 260px;
+  height: 260px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  align-self: center;
+}
+.tr-wc-uri {
+  display: block;
+  margin: 8px 0;
+  word-break: break-all;
+  font-size: 0.72rem;
+  background: var(--raised);
+  padding: 8px;
+  border-radius: 6px;
+  user-select: all;
+}
+
+@media (max-width: 620px) {
+  .tr-choice { grid-template-columns: 1fr; }
+}
+
+/* --- the running toggle --------------------------------------------------- */
+
+/* The flag now drives the background loop, so it earns a control on the row
+   rather than being buried in a detail panel. */
+.tr-run {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  color: var(--faint);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tr-run:hover { border-color: var(--accent); color: var(--accent); }
+.tr-run.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* What the loop last did. Only ever populated when something happened —
+   a heartbeat printing "nothing" every ten seconds is a heartbeat nobody
+   reads. */
+.tr-sweep {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.84rem;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+
+/* --- the risk statement --------------------------------------------------- */
+
+/* Said once, in full, before there is anything to lose — not a tooltip, not a
+   footnote, and not repeated afterwards as nagging. */
+.tr-risk {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 0.9rem;
+  border-left: 3px solid var(--warn-ink);
+  background: var(--warn-bg);
+  color: #d9d3c4;
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+}
+
+.tr-advanced {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 15px;
+}
+.tr-advanced summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.tr-advanced p { margin: 10px 0; }
+
+/* --- autonomy ------------------------------------------------------------- */
+
+/* Three levels, always visible. Which one is active decides whether money can
+   move without you, so it belongs in the top strip beside the paper badge —
+   not in a settings screen. */
+.tr-mode {
+  display: flex;
+  gap: 2px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+}
+.tr-mode button {
+  background: transparent;
+  border: 0;
+  color: var(--faint);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.tr-mode button:hover { color: var(--ink); }
+.tr-mode button.on {
+  background: var(--sel);
+  color: var(--sel-ink);
+  border-color: var(--sel-line);
+  font-weight: 600;
+}
+/* Autopilot is the one where money moves unattended, so when it is the
+   selected mode it is coloured as a warning rather than an accent. */
+.tr-mode button.on.autopilot { background: var(--warn-bg); color: var(--warn-ink); }
+
+.tr-pending {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* --- the approval queue --------------------------------------------------- */
+
+.tr-proposals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 11px;
+  padding: 14px 16px;
+}
+.tr-proposal {
+  border-left: 3px solid var(--line);
+  background: var(--surface);
+  border-radius: 0 9px 9px 0;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tr-proposal.buy { border-left-color: var(--accent); }
+.tr-proposal.sell { border-left-color: var(--err); }
+.tr-proposal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tr-proposal p { margin: 0; }
+
+/* --- dashboard layout ----------------------------------------------------- */
+
+/* Chart centre, market rail right. Collapses to one column when the window is
+   too narrow for two to be readable. */
+.tr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 14px;
+  align-items: start;
+}
+.tr-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.tr-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .tr-grid { grid-template-columns: minmax(0, 1fr); }
+  .tr-rail { flex-direction: row; flex-wrap: wrap; }
+}
+
+.tr-rail-card {
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tr-rail-tabs { display: flex; gap: 4px; }
+.tr-rail-tabs button {
+  background: transparent;
+  border: 0;
+  color: var(--faint);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+.tr-rail-tabs button.on {
+  background: var(--sel);
+  color: var(--sel-ink);
+  font-weight: 600;
+}
+
+/* --- market rows ---------------------------------------------------------- */
+
+.tr-mkt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.tr-mkt li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 7px;
+}
+.tr-mkt li.on { background: #0c2d5f; }
+.tr-mkt li:hover { background: var(--raised); }
+
+.tr-mkt-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  /* rank · symbol · price · change · liquidity — fixed columns so the list
+     reads as a table rather than ragged text. */
+  grid-template-columns: 16px minmax(0, 1fr) auto 52px 44px;
+  gap: 7px;
+  align-items: baseline;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 6px 4px 6px 6px;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.tr-mkt-rank { color: var(--faint); font-size: 0.72rem; }
+.tr-mkt-sym { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-mkt-px { text-align: right; }
+.tr-mkt-liq { text-align: right; }
+
+.tr-star {
+  background: transparent;
+  border: 0;
+  color: var(--faint);
+  padding: 4px 7px;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.tr-star:hover { color: var(--accent); }
+.tr-star.on { color: var(--warn-ink); }
+
+/* --- one pane, full width ------------------------------------------------- */
+
+/* Chat asks for the whole window; everything else keeps it as the left column,
+   because authoring a strategy is what you do while watching the rest. */
+
+
+/* --- toast ---------------------------------------------------------------- */
+
+/* A trade that silently succeeds and one that silently fails look identical,
+   which is the worst outcome for a button that spends money. */
+.tr-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  max-width: 460px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.tr-toast.ok { background: #17372d; border: 1px solid var(--accent); color: var(--accent); }
+.tr-toast.err { background: var(--err-bg); border: 1px solid var(--err); color: var(--err); }
+.tr-toast button { padding: 0 4px; line-height: 1; }
+
+/* --- manual trade --------------------------------------------------------- */
+
+.tr-amt {
+  width: 110px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+}
+/* Buy and sell are the two buttons in this app that move money on one click,
+   so they are the two that look unlike anything else. */
+.tr-buy, .tr-sell {
+  flex: 1;
+  font-weight: 700;
+  padding: 11px 0;
+  font-size: 0.95rem;
+  border: 0;
+}
+.tr-buy { background: var(--buy); color: #eafff6; }
+.tr-sell { background: var(--sell); color: #ffeef0; }
+.tr-buy:disabled, .tr-sell:disabled { opacity: 0.5; }
+
+/* --- rules ---------------------------------------------------------------- */
+
+.tr-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.tr-rules li {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 14px;
+  background: var(--raised);
+}
+.tr-rules-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.tr-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 4px 14px;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.tr-rules-grid span { color: var(--muted); }
+.tr-rules-grid b { text-align: right; }
+
+/* --- chain picker --------------------------------------------------------- */
+
+.tr-chain {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+}
+
+/* --- markets pane --------------------------------------------------------- */
+
+
+/* --- newly launched ------------------------------------------------------- */
+
+/* The most dangerous list in the app, so the verdict is a coloured left edge
+   before you read a single number. */
+.tr-verdict {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.tr-verdict.pass { background: var(--accent-soft); color: var(--accent); }
+.tr-verdict.caution { background: var(--warn-bg); color: var(--warn-ink); }
+.tr-verdict.block { background: var(--err-bg); color: var(--err); }
+
+.tr-np-facts {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.tr-np-findings { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; }
+.tr-np-findings li.block { color: var(--err); }
+.tr-np-findings li.caution { color: var(--warn-ink); }
+
+.tr-np-social { display: flex; flex-direction: column; gap: 5px; }
+.tr-np-social p { margin: 0; }
+.tr-np-links { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 0.82rem; }
+.tr-np-links a { color: var(--accent); text-decoration: none; }
+.tr-np-links a:hover { text-decoration: underline; }
+
+/* --- live trading --------------------------------------------------------- */
+
+/* When the money is real, everything about the trade panel changes colour.
+   Nobody should ever click Buy while unsure which kind of money it spends. */
+.tr-livebadge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #1a0f0d;
+  background: var(--err);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.tr-liverow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+/* A live button is unmistakably not the paper one. */
+.tr-buy.live, .tr-sell.live {
+  box-shadow: 0 0 0 2px var(--err) inset;
+}
+/* Live money gets the full-strength colour. That the button changes shade
+   when it starts spending real funds is the point of the muted default. */
+.tr-buy.live { background: var(--accent); color: var(--accent-ink); }
+.tr-sell.live { background: var(--err); color: #1a0f0d; }
+
+/* --- hero -----------------------------------------------------------------
+   The concepts open with a greeting. This opens with the answer to "is
+   anything happening?", which is the question actually being asked when
+   someone opens a trading app. */
+.tr-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1px solid #153653;
+  background: linear-gradient(90deg, #0a1d31, #102747 58%, #0a1730);
+}
+.tr-hero h2 { margin: 0; font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; }
+.tr-hero p { margin: 7px 0 0; max-width: 62ch; line-height: 1.5; font-size: 0.88rem; }
+.tr-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.tr-hero-right b { font-size: 1.6rem; }
+
+/* Symbols were being truncated to "RO..." because the columns were too tight
+   for the longest thing in them. The name gets the room it needs. */
+/* The rail sits in a 264px column on the token page, and five columns at that
+   width left every symbol as "SH…". Liquidity moves to its own line under the
+   symbol, which frees the row for a name you can actually read. */
+.tr-mkt-main {
+  grid-template-columns: 22px minmax(0, 1fr) auto 52px;
+  row-gap: 1px;
+}
+.tr-mkt-liq { grid-column: 2 / -1; text-align: left; font-size: 0.7rem; }
+
+/* --- fast execution ------------------------------------------------------
+   Directly under the chart, because the gap between deciding and acting is
+   where a price moves. Deliberately one row: anything that needs scrolling
+   past is not fast. */
+.tr-fast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.tr-fast-what { display: flex; flex-direction: column; line-height: 1.25; margin-right: 4px; }
+.tr-fast-what b { font-size: 0.95rem; }
+.tr-fast-size { display: flex; gap: 4px; }
+.tr-fast-size button {
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+}
+.tr-fast-size button.on {
+  background: var(--sel);
+  border-color: var(--sel-line);
+  color: var(--sel-ink);
+  font-weight: 600;
+}
+.tr-fast .tr-buy, .tr-fast .tr-sell { padding: 8px 16px; font-size: 0.85rem; }
+.tr-fast > .tr-livebadge, .tr-fast > .dim { margin-left: auto; }
+
+/* --- rail cards ---------------------------------------------------------- */
+.tr-rail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tr-rail-head button.ghost {
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+.tr-rail-head button.ghost:hover { color: var(--accent); }
+.tr-rail-big {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tr-rail-addr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* --- token search --------------------------------------------------------
+   In the header because the token you want to trade was usually deployed an
+   hour ago and the only handle you have on it is an address someone sent you.
+   The dropdown is absolute so opening it never reflows the toolbar. */
+.tr-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 240px;
+  max-width: 340px;
+  flex: 1 1 240px;
+  padding: 5px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.tr-search:focus-within { border-color: var(--accent); }
+.tr-search > svg { width: 15px; height: 15px; flex: none; color: var(--faint); }
+.tr-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.tr-search input:focus { outline: none; }
+.tr-search input::placeholder { color: var(--faint); }
+.tr-search-drop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  display: grid;
+  gap: 2px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+.tr-search-drop button {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 0.82rem;
+}
+.tr-search-drop button:hover { background: var(--accent-soft); }
+.tr-search-px { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* --- portfolio -----------------------------------------------------------
+   Realised and unrealised are separated deliberately: a strategy up $40 booked
+   while sitting on a position down $120 is not up, and one blended number
+   would say it is. */
+.tr-pf-hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  background: linear-gradient(90deg, #0a1d31, #102747 58%, #0a1730);
+  border: 1px solid #153653;
+  border-radius: 14px;
+}
+.tr-donut { width: 116px; height: 116px; flex: none; }
+.tr-pf-nums { display: flex; flex-direction: column; gap: 2px; min-width: 180px; }
+.tr-pf-big {
+  font-size: 2.2rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.tr-pf-split { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+.tr-pf-split > span { display: flex; flex-direction: column; }
+.tr-pf-split b { font-variant-numeric: tabular-nums; }
+.tr-pf-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  margin-left: auto;
+}
+.tr-pf-legend li { display: flex; align-items: center; gap: 8px; }
+.tr-pf-legend i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.tr-pf-legend span { margin-left: auto; }
+
+.tr-pf-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tr-pf-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 0 10px 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.tr-pf-table td {
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-variant-numeric: tabular-nums;
+}
+.tr-pf-table tr:last-child td { border-bottom: none; }
+.tr-pf-table td:last-child, .tr-pf-table th:last-child { text-align: right; padding-right: 0; }
+
+/* --- markets table -------------------------------------------------------
+   A grid rather than a <table> so the columns can be declared once and the
+   header row shares them exactly. Buy and sell live on the row: acting on
+   something you spotted should not mean leaving the list you spotted it in. */
+.tr-mkt-table { display: grid; gap: 1px; }
+.tr-mkt-row {
+  display: grid;
+  grid-template-columns: 26px minmax(120px, 1.6fr) repeat(4, minmax(64px, 1fr)) 72px auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.tr-mkt-row:hover { background: var(--raised); }
+.tr-mkt-row.on { background: #0c2d5f; }
+.tr-mkt-row.head {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  font-variant-numeric: normal;
+}
+.tr-mkt-row.head:hover { background: none; }
+.tr-mkt-asset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  min-width: 0;
+}
+.tr-mkt-asset small { font-size: 0.72rem; }
+.tr-mkt-actions { display: flex; gap: 6px; }
+.tr-mkt-actions .tr-buy, .tr-mkt-actions .tr-sell {
+  padding: 5px 13px;
+  font-size: 0.78rem;
+}
+/* Buy pressure as a share of 24h trades. A bar rather than a number because
+   the only thing being read here is "which way is the flow", and a bar answers
+   that without being mistaken for a signal with a threshold. */
+.tr-flow {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--err-bg);
+  overflow: hidden;
+  display: block;
+}
+.tr-flow i { display: block; height: 100%; background: var(--accent); }
+.tr-flow em { font-style: normal; font-size: 0.75rem; }
+
+@media (max-width: 900px) {
+  .tr-mkt-row { grid-template-columns: 26px minmax(90px, 1.4fr) repeat(2, minmax(56px, 1fr)) auto; }
+  .tr-mkt-row > :nth-child(5),
+  .tr-mkt-row > :nth-child(6),
+  .tr-mkt-row > :nth-child(7) { display: none; }
+}
+
+/* The hero's action. Blue rather than the accent green: green is what a gain
+   is on this screen, and a button that means "go here" should not be wearing
+   the colour that means "you made money". */
+.tr-hero-cta {
+  background: linear-gradient(145deg, var(--blue), var(--blue-deep));
+  border: none;
+  color: #f4f8ff;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 9px;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+.tr-hero-cta:hover { filter: brightness(1.12); }
+
+/* --- header wallet pill --------------------------------------------------
+   The reference's, verbatim in shape: balance over address, a status dot, and
+   the way through to the full pane on the right. */
+.tr-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #20506e;
+  border-radius: 11px;
+  padding: 7px 9px;
+  background: #0a1624;
+  flex: none;
+}
+.tr-pill > div { display: flex; flex-direction: column; line-height: 1.25; }
+.tr-pill small { color: #7f98ae; font-size: 10px; }
+.tr-pill strong { font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+.tr-pill button {
+  border: 0;
+  background: #12335a;
+  color: #d9ecff;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+}
+.tr-pill button:hover { background: var(--blue-deep); }
+
+/* --- token badge ---------------------------------------------------------
+   Letters rather than a logo: there is no logo source that would not be one
+   network request per row and a broken image whenever it 404s. The hue comes
+   from the symbol, so a token is the same colour in every list. */
+.tr-tokicon {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  flex: none;
+}
+.tr-mkt-asset > span { display: flex; flex-direction: column; min-width: 0; }
+
+/* --- activity timeline ---------------------------------------------------
+   The reference marks each event with a coloured dot and puts the time in its
+   own column. A dot is read before a word is. */
+.tr-timeline { list-style: none; margin: 0; padding: 0; }
+.tr-timeline li {
+  display: grid;
+  grid-template-columns: 10px 58px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 9px 0;
+  border-bottom: 1px solid #102a40;
+}
+.tr-timeline li:last-child { border-bottom: none; }
+.tr-timeline time { font-size: 0.72rem; padding-top: 1px; }
+.tr-timeline div { display: flex; flex-direction: column; min-width: 0; }
+.tr-timeline b { font-size: 0.82rem; }
+.tr-timeline small { font-size: 0.72rem; }
+.tr-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 4px;
+  background: #577084;
+}
+.tr-dot.buy { background: #16d99d; }
+.tr-dot.sell { background: var(--err); }
+.tr-dot.note { background: #ffc24e; }
+
+/* --- new pairs, inside the markets table ---------------------------------
+   A new pair's flow over an hour of trading is noise; whether the pool is a
+   trap is the only question worth asking, so the verdict takes that column.
+   Clicking it opens what the screen actually found. */
+.tr-mkt-group { border-radius: 8px; }
+.tr-mkt-risk {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.tr-mkt-detail {
+  padding: 4px 10px 12px 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.tr-mkt-detail p { margin: 0; line-height: 1.5; }
+
+/* --- token page ----------------------------------------------------------
+   Identity and the numbers sit above the embed rather than inside it: these
+   come from the same feed the engine prices against, so what the app says a
+   token is worth is the app's own answer, not a figure read off someone
+   else's page. */
+.tr-tokhead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  border: 1px solid #153653;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #0a1d31, #102747 58%, #0a1730);
+}
+.tr-tokname h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.tr-tokname h2 span { font-size: 16px; font-weight: 500; }
+.tr-tokname code { font-family: ui-monospace, Consolas, monospace; }
+.tr-tokstats {
+  display: flex;
+  gap: 26px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.tr-tokstats span { display: flex; flex-direction: column; }
+.tr-tokstats small { font-size: 11px; color: var(--faint); }
+.tr-tokstats b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.tr-star.big { font-size: 1.4rem; padding: 4px 8px; }
+
+/* The embed is the page's main event, so it gets real height rather than a
+   letterbox — their layout stacks a chart over a transaction table and needs
+   the room for both. */
+.tr-tokchart { flex: 1; min-height: 0; }
+.tr-embed {
+  width: 100%;
+  height: 52vh;
+  min-height: 420px;
+  border: 0;
+  border-radius: 10px;
+  background: #07131f;
+  display: block;
+}
+
+/* --- token page: windows -------------------------------------------------
+   The panel that makes the page worth opening. Four windows side by side,
+   because a token flat over a day and up 9% in five minutes is a different
+   situation from one flat over both. */
+.tr-windows {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.tr-window {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+}
+.tr-win-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.tr-window b { font-size: 20px; font-variant-numeric: tabular-nums; }
+
+
+/* --- transactions --------------------------------------------------------
+   Wallets are shown because repetition is the signal: a day's volume that is
+   one address going back and forth is not a day's volume. */
+.tr-trades { display: grid; gap: 1px; max-height: 520px; overflow-y: auto; }
+.tr-trade {
+  display: grid;
+  grid-template-columns: 62px 52px minmax(70px, 1fr) minmax(60px, 1fr) 104px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 6px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line-soft);
+}
+.tr-trade:last-child { border-bottom: none; }
+.tr-trade.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #09131e;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-variant-numeric: normal;
+}
+.tr-trade-w { font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; }
+
+/* --- token facts --------------------------------------------------------- */
+.tr-facts { margin: 0; display: grid; gap: 0; }
+.tr-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 0.84rem;
+}
+.tr-facts > div:last-child { border-bottom: none; }
+.tr-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.tr-chip {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* --- token page, DexScreener's shape -------------------------------------
+   Chart in the middle with the transactions under it; price, the buy and sell
+   buttons, the pool's numbers and the project's links in a rail beside it that
+   never scrolls out of reach. */
+
+.tr-dexmain, .tr-dexside {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+/* The rail follows you down a long transaction list — the buy button being
+   off-screen while you read the trades is the one thing this layout is for. */
+.tr-dexside { position: sticky; top: 12px; }
+@media (max-width: 1400px) {
+  .tr-fomo { grid-template-columns: minmax(0, 1fr) 320px; }
+  .tr-fomoleft { display: none; }
+}
+@media (max-width: 1100px) {
+  .tr-fomo { grid-template-columns: minmax(0, 1fr); }
+  .tr-dexside { position: static; }
+  .tr-windows { grid-template-columns: repeat(2, 1fr); }
+}
+
+.tr-chartcard { padding-bottom: 10px; }
+
+/* --- the rail's identity block ------------------------------------------- */
+.tr-side-id { display: flex; align-items: center; gap: 10px; }
+.tr-side-id > div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.tr-side-id b { font-size: 1.05rem; }
+.tr-side-px { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; }
+.tr-side-px b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+/* --- the action, in the middle of the rail ------------------------------- */
+.tr-side-trade {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line-soft);
+}
+.tr-side-trade .tr-fast-size { justify-content: space-between; }
+.tr-side-trade .tr-fast-size button { flex: 1; text-align: center; }
+.tr-side-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.tr-side-cta button { padding: 13px 0; justify-content: center; font-size: 0.92rem; }
+
+/* --- socials -------------------------------------------------------------
+   Buttons rather than anchors: a link in a desktop webview must open in the
+   real browser, not navigate the app away from itself. */
+.tr-links { display: flex; gap: 7px; flex-wrap: wrap; }
+.tr-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #1c405f;
+  background: #0c1c2d;
+  color: #c4d3df;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.tr-link:hover { border-color: var(--blue); color: var(--ink); }
+
+/* With our chart, windows and transactions hidden, the embed is the whole
+   column and should use the height they were taking. */
+.tr-chartcard.full .tr-embed { height: 78vh; min-height: 520px; }
+
+/* --- the token page, three columns ---------------------------------------
+   The list you choose from stays open on the left, the token fills the middle,
+   and the rail on the right is what you act with. Comparing two tokens should
+   be one click, not a navigation away and back. */
+.tr-fomo {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr) 336px;
+  gap: 12px;
+  align-items: start;
+}
+.tr-fomoleft { min-width: 0; position: sticky; top: 12px; }
+
+/* The project's links, beside the name — provenance is something you check
+   while reading the title, not in a panel below the fold. */
+.tr-tokdocs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tr-tokdocs .tr-link { padding: 5px 10px; font-size: 0.75rem; }
+
+/* --- flow ----------------------------------------------------------------
+   Volume appears on every token screen and says nothing about how many people
+   produced it. These are the numbers that divide it. */
+.tr-flowbar {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 8px 26px;
+  align-items: end;
+}
+.tr-flowbar > div { display: flex; flex-direction: column; }
+.tr-flowbar b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.tr-flow.wide { grid-column: 1 / -1; height: 7px; }
+
+.tr-trade.traders {
+  grid-template-columns: 104px minmax(60px, 1fr) minmax(60px, 1fr) minmax(60px, 1fr) 62px;
+}
+
+/* --- research ------------------------------------------------------------ */
+.tr-sites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 9px;
+}
+.tr-site {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+  text-align: left;
+}
+.tr-site:hover { border-color: var(--blue); }
+.tr-site b { font-size: 0.95rem; }
+.tr-site small { line-height: 1.4; }
+
+/* --- a buy asked for from a browsed page ---------------------------------
+   Over everything, because it is a response to something you just did in
+   another window and must not be missed. The button is here, in BotBun's
+   own surface, where no web page can reach it. */
+.tr-intent {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 8, 15, 0.72);
+  backdrop-filter: blur(3px);
+  padding: 24px;
+}
+.tr-intent > .tr-card {
+  width: min(460px, 100%);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6);
+}
+.tr-intent .tr-fast-size { justify-content: space-between; }
+.tr-intent .tr-fast-size button { flex: 1; text-align: center; }
+.tr-intent .tr-buy { flex: 1; justify-content: center; padding: 13px 0; }
+
+/* --- contrast pass -------------------------------------------------------
+   Panel titles are the thing you scan for; at --muted they were the same
+   weight as the sentence underneath them. */
+.tr-card-head > b, .tr-rail-head > b {
+  color: var(--ink);
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+.tr-rail-head button.ghost, .tr-card-head button.ghost { color: var(--link); }
+.tr-rail-head button.ghost:hover, .tr-card-head button.ghost:hover { color: #7cc0ff; }
+
+/* A pair's venue and a row's subtitle sit a step below the name. */
+.tr-mkt-asset small, .tr-side-id small, .tr-tokname .dim { color: var(--dimmer); }
+
+/* Numbers in a list are the content, not the chrome. The reference gives them
+   the accent; here they were inheriting a grey. */
+.tr-mkt-px, .tr-tokrow-num b { color: var(--ink); }
+
+/* Panels need to sit on the page rather than in it. */
+.tr-card, .tr-rail-card {
+  border-color: #1b4062;
+}
+.tr-card-head { padding-bottom: 2px; border-bottom: 1px solid var(--line-soft); }
+
+/* --- swap ----------------------------------------------------------------
+   The shortest path in the app: paste, look at four numbers, press a button.
+   Narrow on purpose — a wide form invites reading rather than acting. */
+/* Centred. A swap form is the one screen with nothing beside it, and left-
+   aligning it against 1600px of empty space made it look like a fragment of a
+   page rather than the page. */
+.tr-swap {
+  max-width: 480px;
+  width: 100%;
+  margin: 4vh auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tr-swap-addr {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
+  padding: 13px;
+}
+.tr-swap .tr-fast-size { justify-content: space-between; }
+.tr-swap .tr-fast-size button { flex: 1; text-align: center; }
+
+
+/* --- swap legs -----------------------------------------------------------
+   Two sides and an arrow, the shape a swap screen has everywhere. The amount
+   is entered on the side you pay from, in that token's units, with the dollar
+   value under it — the engine sizes in dollars and the conversion should not
+   be a thing you do in your head. */
+.tr-leg {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+}
+.tr-leg-row { display: flex; align-items: center; gap: 10px; }
+.tr-leg-amt {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tr-leg-amt:focus { outline: none; }
+.tr-leg-amt.out { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.tr-leg-tok {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--raised);
+  flex: none;
+}
+.tr-flip {
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  margin: -16px 0;
+  border-radius: 10px;
+  border: 3px solid var(--surface);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 15px;
+  z-index: 1;
+  padding: 0;
+}
+.tr-flip:hover { border-color: var(--surface); background: var(--sel); }
+.tr-swap-go { width: 100%; justify-content: center; padding: 15px 0; font-size: 1rem; }
+
+/* --- token picker --------------------------------------------------------
+   Search, the coin everything pairs against, what you looked at recently, and
+   what is moving — plus an address box, because on these chains the token you
+   want was deployed an hour ago and is on no list. */
+.tr-picker {
+  width: min(440px, 100%);
+  max-height: min(660px, 86vh);
+  gap: 10px;
+}
+.tr-pick-search { padding: 12px 14px; font-size: 0.92rem; }
+.tr-pick-quick { display: flex; gap: 7px; flex-wrap: wrap; }
+.tr-pick-quick button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--raised);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.tr-pick-quick button:hover { border-color: var(--blue); }
+.tr-pick-list { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; }
+.tr-pick-head {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 12px 0 5px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.tr-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 8px;
+  border: none;
+  background: none;
+  border-radius: 9px;
+  text-align: left;
+}
+.tr-pick-row:hover { background: var(--raised); }
+.tr-pick-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tr-pick-id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-pick-num { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.tr-pick-num b { font-variant-numeric: tabular-nums; }
+.tr-leg-tok:hover { border-color: var(--blue); }
+
+/* --- coming soon ---------------------------------------------------------
+   Said plainly rather than hidden. A feature that is built but not proven is
+   a different thing from one that does not exist, and the difference is worth
+   the sentence. */
+.tr-soon {
+  padding: 26px 28px;
+  border: 1px solid #153653;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #0a1d31, #102747 58%, #0a1730);
+  max-width: 70ch;
+}
+.tr-soon h2 { margin: 10px 0 12px; font-size: 26px; letter-spacing: -0.02em; }
+.tr-soon p { margin: 0 0 12px; line-height: 1.6; font-size: 0.92rem; }
+.tr-soon p:last-child { margin-bottom: 0; }
+.tr-soon-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+
+/* --- the opening move ----------------------------------------------------
+   A blank composer asks you to know what to type. A question you can answer
+   in six words does not. */
+.tr-moon {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--surface-lift), var(--surface));
+}
+.tr-moon h3 { margin: 0 0 5px; font-size: 1.15rem; letter-spacing: -0.01em; }
+.tr-moon p { margin: 0 0 10px; max-width: 68ch; line-height: 1.55; font-size: 0.88rem; }
+.tr-moon-eg { display: flex; gap: 7px; flex-wrap: wrap; }
+.tr-moon-eg button {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.76rem;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.tr-moon-eg button:hover { border-color: var(--blue); color: var(--ink); }
+.tr-moon-go {
+  margin-left: auto;
+  background: linear-gradient(145deg, var(--blue), var(--blue-deep));
+  border: none;
+  color: #f4f8ff;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.tr-moon-go:hover { filter: brightness(1.12); }
+
+/* --- setup ---------------------------------------------------------------
+   Four steps, each reporting real state rather than whether it was clicked
+   through. Ordered by what blocks what. */
+.ob {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px;
+  border: 1px solid #153653;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0b1b2f, #07131f);
+  max-width: 780px;
+}
+.ob-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ob-head h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.ob-step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.ob-step:first-of-type { border-top: none; }
+.ob-n {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ob-step.done .ob-n {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ob-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.ob-body h3 { margin: 0; font-size: 1rem; }
+.ob-body p { margin: 0; line-height: 1.55; }
+.ob-body code { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; }
+.ob-body select, .ob-body input { flex: 1; min-width: 150px; }
+
+/* Said in full, because a wallet is the one thing where a comfortable
+   half-truth costs real money. */
+.ob-key {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.ob-key b { font-size: 0.85rem; }
+.ob-key ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.ob-key li { font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+
+/* --- chain filter in the picker -----------------------------------------
+   All first. A list showing only the chain someone happens to be on hides
+   most of what there is to trade, and picking a token is how you choose the
+   chain — not the other way round. */
+.tr-pick-chains { display: flex; gap: 5px; flex-wrap: wrap; }
+.tr-pick-chains button {
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.tr-pick-chains button.on {
+  background: var(--sel);
+  border-color: var(--sel-line);
+  color: var(--sel-ink);
+  font-weight: 600;
+}
+/* Which chain, on every row: two tokens can share a ticker across chains and
+   buying the wrong one is not recoverable. */
+.tr-pick-chain {
+  margin-left: 7px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: 5px;
+  vertical-align: middle;
+}
+
+/* Inside Settings the steps are a section of a page, not a screen: no card,
+   no gradient, no width of its own. The chrome was drawn for a full-window
+   first run and fought the page it was embedded in. */
+.ob.ob-flat {
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  max-width: none;
+  width: 100%;
+}
+.ob.ob-flat .ob-step { padding: 16px 0; }
+
+/* --- authorise this device ----------------------------------------------
+   The one-click path, set apart from the key box because it is a different
+   kind of action: a trip to the browser and back, not a string to paste. */
+.ob-oauth {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid var(--blue-deep);
+  border-radius: 11px;
+  background: linear-gradient(90deg, #0b2146, #09172a);
+}
+.ob-oauth > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ob-oauth b { font-size: 0.92rem; }
+
+/* --- holdings in the rail ------------------------------------------------
+   First tab when there is anything to show. What you are holding is what you
+   opened the app to check, and it was behind the market list. */
+.tr-held { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tr-held button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  text-align: left;
+}
+.tr-held button:hover { background: var(--raised); }
+.tr-held-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tr-held-num { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.tr-held-num b { font-variant-numeric: tabular-nums; }
+
+/* --- chains across the top -----------------------------------------------
+   All of them, visible. Which chain you are on decides what every price and
+   list on the screen means; that should not be behind a menu. */
+.tr-chains { display: flex; gap: 4px; flex-wrap: wrap; }
+.tr-chains button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tr-chains button:hover { border-color: var(--blue); color: var(--ink); }
+.tr-chains button.on {
+  background: var(--sel);
+  border-color: var(--sel-line);
+  color: var(--sel-ink);
+  font-weight: 600;
+}
+.tr-chain-test {
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warn-ink);
+}
+
+/* One chain in this release: a label, not a control that cannot do anything. */
+.tr-chain-only {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Addresses in the info panel: monospace, truncated, and copyable. */
+.tr-addr-row { display: flex; align-items: center; gap: 7px; }
+.tr-addr-row code { font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; }

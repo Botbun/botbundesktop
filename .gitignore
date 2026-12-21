@@ -1,0 +1,61 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# The updater signing key never belongs in the repo.
+*.key
+*updater.key*
+
+# Anything holding a signing password stays out of the repo.
+release.local.*
+*.env.local
+
+# Generated per-build from a code-signing certificate thumbprint; names a certificate in one
+# machine's store, so it is never the same twice.
+src-tauri/tauri.signing.conf.json
+
+# ---- Rust / Tauri build output ----
+**/target/
+**/target-installer/
+src-tauri/gen/schemas/
+
+# ---- Local data & secrets: never commit ----
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+*.pem
+*.pfx
+
+# ---- Raw chat transcripts: local only (they mention other projects) ----
+.claude/history/
+.claude/settings.local.json
+
+# ---- Release kit ----
+.claude/
+CLAUDE.md
+*.key
+signing-key/
+release/

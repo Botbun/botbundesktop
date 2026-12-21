@@ -1,0 +1,96 @@
+# Builds, signs and uploads the Windows installer when a version tag is pushed.
+#
+#   git tag v1.0.0
+#   git push origin v1.0.0
+#
+# The result is a DRAFT release: check it, then press Publish on GitHub.
+# Installed copies only see an update after it is published.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   TAURI_SIGNING_PRIVATE_KEY           the full text of updater.key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    environment: release
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # Actions are pinned to exact commits: this job holds the signing key.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check tag, version and update address
+        id: meta
+        run: |
+          $conf = "src-tauri/tauri.conf.json"
+          $text = [IO.File]::ReadAllText($conf)
+          $cfg = $text | ConvertFrom-Json
+          $tag = "${{ github.ref_name }}"
+          if ($tag -ne "v$($cfg.version)") {
+            Write-Error "Tag $tag does not match version $($cfg.version) in tauri.conf.json. Set the same version in package.json, tauri.conf.json and Cargo.toml."
+            exit 1
+          }
+          $cargo = Select-String -Path "src-tauri/Cargo.toml" -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($cargo.Matches[0].Groups[1].Value -ne $cfg.version -or $pkg -ne $cfg.version) {
+            Write-Error "package.json ($pkg), Cargo.toml ($($cargo.Matches[0].Groups[1].Value)) and tauri.conf.json ($($cfg.version)) must have the same version."
+            exit 1
+          }
+          # Installed copies check this repo's releases for updates.
+          $endpoint = "https://github.com/${{ github.repository }}/releases/latest/download/latest.json"
+          $text = [regex]::Replace($text, '"https://github\.com/[^"]+/releases/latest/download/latest\.json"', '"' + $endpoint + '"')
+          [IO.File]::WriteAllText($conf, $text, (New-Object Text.UTF8Encoding $false))
+          if ((($text | ConvertFrom-Json).plugins.updater.endpoints[0]) -ne $endpoint) {
+            Write-Error "Could not set the update address in tauri.conf.json."
+            exit 1
+          }
+          Write-Host "Version $($cfg.version), updates from $endpoint"
+          $notes = "docs/releases/$tag.md"
+          $body = if (Test-Path $notes) { [IO.File]::ReadAllText($notes) } else { "BotBun $tag" }
+          $delim = "EOF_" + [guid]::NewGuid().ToString("N")
+          "body<<$delim`n$body`n$delim" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - name: Build, sign and upload
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: BotBun ${{ github.ref_name }}
+          releaseBody: ${{ steps.meta.outputs.body }}
+          releaseDraft: true
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true

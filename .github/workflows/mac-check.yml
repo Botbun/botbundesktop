@@ -1,0 +1,58 @@
+# Builds and tests BotBun on a Mac, for free on GitHub's Mac machines.
+# Nothing is released or signed: it checks that the Mac version builds, runs
+# the tests, and leaves an unsigned BotBun.dmg to download from the run page
+# (Actions > Mac check > the run > Artifacts).
+#
+# Runs only when started by hand (Actions > Mac check > Run workflow), because
+# Mac minutes count 10x against a private repo's free 2,000 minutes a month.
+#
+# To open the unsigned app on a Mac: copy BotBun.app to Applications, then in
+# Terminal run   xattr -cr /Applications/BotBun.app   (macOS otherwise says it
+# is "damaged", because it is not signed with an Apple Developer ID).
+
+name: Mac check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - name: Frontend type-check
+        run: npx tsc --noEmit -p .
+
+      - name: Rust tests (incl. Keychain encryption)
+        working-directory: src-tauri
+        run: cargo test --lib
+
+      - name: Build BotBun.app and .dmg (unsigned)
+        # No updater files: they need the update key, which never goes here.
+        run: npx tauri build --bundles app,dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BotBun-mac
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error

@@ -1,0 +1,3956 @@
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Space+Grotesk:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
+/* The right sidebar: portfolio, tabs, conversation.
+   Values from the reference stylesheet — its own palette, a touch bluer than
+   the workspace's, because the rail should read as a distinct surface. */
+.sb {
+  width: 380px;
+  flex: none;
+  height: 100%;
+  padding: 12px;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--accent-ink) 100%);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* The rail scrolls its own content; the page behind it does not move. */
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Flex, not grid.
+   This was a grid with a hardcoded column count, and the count was redefined
+   three times as buttons were added — two columns, then three, then four. A
+   fifth button arrived and there was no fifth column, so it wrapped to a
+   second row and sat on top of the panel below. Every future button would
+   have needed someone to remember. Now it does not. */
+.sb-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  /* The handle. Everything here that is not a button moves the window, so the
+     cursor should say so before it is pressed. */
+  cursor: grab;
+  user-select: none;
+}
+.sb-top:active { cursor: grabbing; }
+
+/* The lock-up. `margin-right: auto` is what makes this a title bar: the brand
+   takes the left, the controls take the right, and the gap between them is
+   draggable width that grows with the window instead of the 8px of flex gap
+   that was all there used to be. */
+.sb-brand { display: flex; align-items: center; gap: 9px; margin-right: auto; min-width: 0; }
+/* The wordmark as artwork, not as type.
+
+   It was set in Inter with tracking chosen by eye, which is an imitation of
+   the logo rather than the logo — the letterforms, the chrome and the
+   tagline's spacing all belong to the brand and none of them survive being
+   approximated. This is the middle band of the supplied lock-up, so it is the
+   same file the site uses.
+
+   Height-constrained with width auto: the rail is a fixed 380px and the
+   wordmark must shrink before the buttons beside it do. */
+.sb-wordmark {
+  /* 20, not 22. The rail is 380px; take off 24 of padding, 207 for the five
+     controls and their gaps, and 8 for the gap before them, and the brand has
+     141px. The bull and its gap are 35 of that, so the wordmark gets 106 — and
+     at 22px tall this artwork is 109 wide. Three pixels over is not visible as
+     "too wide", it is visible as the logo quietly letterboxing itself inside a
+     shrunken box. */
+  height: 20px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  flex: 0 1 auto;
+  min-width: 0;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.sb-topacts { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* Chain and wallet, on their own line. */
+.sb-conn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  cursor: grab;
+  user-select: none;
+}
+.sb-chain,
+.sb-conwallet {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-lift);
+  color: var(--ink);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sb-chain { flex: none; }
+.sb-chain.on { border-color: var(--accent); }
+.sb-chain i { font-style: normal; font-size: 9px; color: var(--dimmer); }
+.sb-chaindot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+/* The wallet takes what is left, and the address inside it is what gives way
+   when there is not enough — the label above it stays whole. */
+.sb-conwallet { flex: 1; min-width: 0; justify-content: flex-start; }
+.sb-context { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+.sb-context small { font-size: 8.5px; letter-spacing: 0.06em; color: var(--accent); line-height: 1; }
+.sb-context code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-chainmenu {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--accent-ink);
+  flex: none;
+}
+.sb-chainmenu button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.sb-chainmenu button:hover { background: var(--raised); }
+.sb-chainmenu button.on { background: var(--line); color: var(--accent); font-weight: 700; }
+.sb-chainmenu small { font-size: 9.5px; color: var(--dimmer); }
+.sb-dot {
+  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  background: var(--up); box-shadow: 0 0 12px var(--up);
+}
+.sb-dot.off { background: var(--slate-bg); box-shadow: none; }
+
+.sb-panel {
+  background: linear-gradient(180deg, var(--surface-lift), var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  padding: 14px;
+  flex: none;
+}
+
+.sb-eyebrow { font-size: 15px; font-weight: 800; }
+.sb-value { font-size: 25px; font-weight: 900; margin-top: 2px; letter-spacing: -0.02em; }
+.pos { color: var(--up); }
+.neg { color: var(--err); }
+.sb .dim { color: var(--faint); }
+
+.sb-seg { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.sb-seg button {
+  height: 32px; padding: 0 12px;
+  background: var(--surface-lift); border: 1px solid var(--line); border-radius: 11px;
+  color: var(--ink); font-size: 0.78rem;
+}
+.sb-seg button.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+.sb-realised { margin-left: auto; font-size: 0.72rem; color: var(--faint); }
+
+.sb-assets { margin-top: 8px; max-height: 34vh; overflow-y: auto; }
+/* A holding, in four lines.
+
+   It used to be two columns on one line, with the quantity, the pool's depth,
+   the market cap and the day's move all sharing a single `<small>` under the
+   symbol. Four kinds of number separated only by middots is a sentence, not a
+   table — and the one number anybody actually reads first, the price of one
+   token, was not in it at all.
+
+   The lines answer the questions in the order they get asked: what is it and
+   what is one worth; what do I hold and what is that worth; what does the
+   pool look like; what can I do about it. */
+.sb-asset {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.sb-asset:last-child { border-bottom: 0; }
+
+.sb-atop { display: flex; align-items: center; gap: 9px; min-width: 0; }
+/* The name takes the slack, so a long symbol truncates rather than pushing
+   the value off the right edge. */
+.sb-aname { flex: 1; min-width: 0; }
+.sb-aname b, .sb-rmain b { font-size: 0.86rem; }
+.sb-aprice {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+/* What is held and what it is worth, both on the right, as asked. */
+.sb-aright { text-align: right; flex: none; }
+.sb-aright > b {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+/* The P&L sits beside the value it is the profit on, not beside the token's
+   own day change — those are different facts and reading them as one was the
+   confusion this row kept causing. */
+.sb-aright > b > span { font-size: 10.5px; font-weight: 700; }
+.sb-aright small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--dimmer);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The pool, centred on its own line. */
+.sb-afacts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+  font-size: 10px;
+  color: var(--dimmer);
+}
+.sb-afacts b { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sb-afacts b.pos { color: var(--up); }
+.sb-afacts b.neg { color: var(--err); }
+.sb-afacts .neg { color: var(--err-ink); }
+
+.sb-asset small, .sb-rmain small {
+  display: block; color: var(--faint); font-size: 11px; margin-top: 2px;
+}
+.sb-icon { border-radius: 999px; display: grid; place-items: center; font-weight: 800; flex: none; }
+
+.sb-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
+.sb-tabs button {
+  height: 46px;
+  background: var(--surface-lift); border: 1px solid var(--line); border-radius: 11px;
+  color: var(--ink); font-size: 11px;
+}
+.sb-tabs button.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+
+.sb-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+.sb-feature { max-height: 42vh; overflow-y: auto; }
+.sb-list { display: flex; flex-direction: column; }
+.sb-row {
+  display: flex; gap: 9px; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--sel) 60%, transparent);
+}
+.sb-row:last-child { border-bottom: 0; }
+.sb-rank { color: var(--faint); font-size: 11px; width: 14px; flex: none; }
+.sb-rmain { flex: 1; min-width: 0; }
+
+/* The right-hand number column of a token row.
+   
+   Price above, change below, both right-aligned and both tabular - so the
+   decimal points line up down the list and two rows can be compared by
+   looking rather than by reading. `tabular-nums` is what stops "1" and "8"
+   having different widths and making a column of prices look ragged. */
+.sb-rnum {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-rprice {
+  font: 600 11.5px/1.2 ui-monospace, Consolas, monospace;
+  color: var(--ink);
+}
+.sb-rnum .pos, .sb-rnum .neg { font-size: 11px; font-weight: 700; line-height: 1.2; }
+.sb-buy {
+  flex: none; padding: 6px 11px; font-size: 11px; font-weight: 700;
+  border: 0; border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), var(--blue)); color: var(--accent-ink);
+}
+.sb-buy:disabled { opacity: 0.5; }
+
+.sb-addr {
+  width: 100%; height: 40px; padding: 0 11px; margin-bottom: 10px;
+  border: 1px solid var(--sel); background: var(--accent-ink); border-radius: 11px;
+  color: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem;
+}
+.sb-sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 10px 0; }
+.sb-sizes button {
+  height: 30px; font-size: 11px;
+  background: var(--surface-lift); border: 1px solid var(--line); border-radius: 9px; color: var(--muted);
+}
+.sb-sizes button.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+.sb-cta { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.sb-primary, .sb-secondary {
+  height: 40px; border-radius: 10px; border: 0; font-weight: 800; font-size: 0.85rem;
+}
+.sb-primary { background: linear-gradient(135deg, var(--accent), var(--blue)); color: var(--accent-ink); }
+.sb-secondary { background: var(--raised); color: var(--ink); border: 1px solid var(--line); padding: 0 16px; font-weight: 600; }
+.sb-secondary:hover:not(:disabled) { border-color: var(--accent); }
+.sb-primary:disabled, .sb-secondary:disabled { opacity: 0.5; }
+
+/* The conversation takes what is left, and scrolls inside itself. */
+.sb-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.sb-chips button {
+  background: var(--accent-ink); color: var(--muted); border: 1px solid var(--sel);
+  border-radius: 999px; padding: 6px 10px; font-size: 10px;
+}
+.sb-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+.sb-msg { max-width: 92%; padding: 10px; border-radius: 12px; font-size: 11.5px; line-height: 1.55; }
+.sb-msg.ai { background: var(--accent-soft); border: 1px solid var(--sel); }
+.sb-msg.you { align-self: flex-end; background: linear-gradient(90deg, var(--sel), var(--sel)); color: var(--sel-ink); }
+.sb-composer {
+  display: grid; grid-template-columns: 1fr 38px; gap: 5px; align-items: center;
+  border: 1px solid var(--sel); background: var(--surface-lift); border-radius: 12px; padding: 5px;
+  margin-top: 10px; flex: none;
+}
+.sb-composer input {
+  background: transparent; border: 0; outline: 0; color: var(--ink); font-size: 12px; padding: 6px;
+}
+.sb-send {
+  height: 32px; border: 0; border-radius: 9px; color: var(--accent-ink);
+  background: linear-gradient(180deg, var(--accent), var(--blue)); font-size: 14px;
+}
+.sb-send:disabled { opacity: 0.4; }
+.sb-privacy { text-align: center; color: var(--dimmer); font-size: 9px; margin-top: 7px; flex: none; }
+
+.sb-empty, .sb-err, .sb-warn { font-size: 11px; line-height: 1.5; margin: 0; }
+.sb-empty { color: var(--faint); }
+.sb-err { color: var(--err); }
+.sb-warn { color: var(--warn); }
+.sb-setrow {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font-size: 0.82rem;
+}
+.sb-setrow:last-of-type { border-bottom: 0; }
+.sb-setrow span { color: var(--faint); }
+
+@media (max-height: 850px) {
+  .sb-assets { max-height: 24vh; }
+  .sb-chips { display: none; }
+  .sb-tabs button { height: 40px; }
+}
+
+/* In the dock window the rail is the whole window, so it fills it rather than
+   sitting at a fixed 380px beside something else. */
+body:has(> #root > * > .sb:only-child) { margin: 0; }
+#root > .sb, #root > * > .sb:only-child { width: 100%; height: 100vh; border-left: 0; }
+
+/* A chart is the one thing a 380px rail cannot fit, and DexScreener already
+   has one. The percentage is the button: it is what you were looking at. */
+.sb-chart { background: none; border: 0; padding: 0; cursor: pointer; font-size: 0.8rem; }
+.sb-chart:hover { text-decoration: underline; }
+
+/* --- the swap, compact --------------------------------------------------
+   Two legs and a flip, at rail width. The amount is entered on the side you
+   pay from with the dollar value beneath it: the engine sizes in dollars, and
+   that conversion should not be arithmetic anyone does in their head. */
+.sb-leg {
+  padding: 10px 12px;
+  border: 1px solid var(--sel);
+  border-radius: 12px;
+  background: var(--accent-ink);
+}
+.sb-leglabel { font-size: 10px; color: var(--faint); }
+.sb-legrow { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.sb-legrow input, .sb-legout {
+  flex: 1; min-width: 0;
+  background: transparent; border: 0; outline: 0;
+  color: var(--ink); font-size: 21px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sb-legout { color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+.sb-legtok {
+  display: flex; align-items: center; gap: 6px; flex: none;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface-lift);
+  font-size: 0.78rem; font-weight: 700;
+}
+.sb-legsub {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: 10px; color: var(--faint);
+}
+/* What is there to spend, opposite what it is worth. Right-aligned so the
+   dollar figure keeps the left edge it has always had. */
+.sb-balance { flex: none; color: var(--faint); }
+.sb-balance.over { color: var(--err-ink); font-weight: 700; }
+/* Fractions of the balance. Four small buttons rather than a slider: a rail
+   380px wide has no room for a track, and these are the four sizes anyone
+   actually picks. */
+.sb-legpicks { display: flex; gap: 4px; margin-top: 6px; }
+.sb-legpicks button {
+  flex: 1;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-legpicks button:hover { background: var(--sel); color: var(--ink); border-color: var(--sel-line); }
+.sb-legnote { display: block; margin-top: 5px; font-size: 9.5px; color: var(--dimmer); }
+.sb-flip {
+  display: block; margin: -9px auto;
+  width: 28px; height: 28px; border-radius: 9px;
+  border: 3px solid var(--bg); background: var(--line-soft); color: var(--muted);
+  font-size: 13px; position: relative; z-index: 1;
+}
+.sb-flip:hover { background: var(--sel); }
+.sb-wide { width: 100%; margin-top: 4px; }
+
+/* --- the token sheet ----------------------------------------------------
+   Over the rail rather than beside it: at 380px there is nowhere for a list
+   to sit next to the form it is filling in. */
+.sb-autolock { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.sb-autolock .sb-check { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.sb-autolock .sb-check input { margin-top: 2px; accent-color: var(--accent); }
+.sb-sheet {
+  position: fixed; inset: 0; z-index: 300;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  display: grid; place-items: center; padding: 18px;
+}
+.sb-sheetbox {
+  width: 100%; max-width: 340px; max-height: 76vh;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px;
+  background: linear-gradient(180deg, var(--raised), var(--accent-ink));
+  border: 1px solid var(--line); border-radius: 15px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.sb-sheettop { display: flex; justify-content: space-between; align-items: center; }
+.sb-sheettop button { background: none; border: 0; color: var(--faint); font-size: 14px; }
+.sb-sheetlist { overflow-y: auto; display: flex; flex-direction: column; gap: 1px; min-height: 0; }
+.sb-sheetrow {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 9px 6px; background: none; border: 0; border-radius: 9px;
+  text-align: left; color: var(--ink);
+}
+.sb-sheetrow:hover { background: var(--accent-soft); }
+
+/* Settings rows expand in place — in the dock window there is no page to send
+   anyone to, so a panel that only reports state is a status bar with a tab. */
+.sb-setbtn {
+  width: 100%;
+  display: grid; grid-template-columns: 62px 1fr 14px;
+  align-items: baseline; gap: 10px;
+  background: none; border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  color: var(--ink); text-align: left; cursor: pointer;
+}
+.sb-setbtn b { text-align: right; font-size: 0.8rem; font-weight: 600; }
+.sb-setopen { padding: 10px 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.sb-walletblock { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.sb-wbhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.sb-wbhead b { font-size: 13px; }
+.sb-wbhead span { font-size: 11.5px; color: var(--muted); }
+.sb-keyrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sb-keyrow > span { width: 52px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.sb-uselist { display: flex; flex-wrap: wrap; gap: 6px; }
+.sb-uselist button {
+  padding: 6px 10px; font-size: 11px;
+  background: var(--surface-lift); border: 1px solid var(--line); border-radius: 9px; color: var(--muted);
+}
+.sb-uselist button.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+.sb-keyrow { display: grid; grid-template-columns: 90px 1fr; gap: 6px; }
+.sb-keyrow select, .sb-keyrow input {
+  height: 34px; padding: 0 8px; font-size: 11px;
+  background: var(--accent-ink); border: 1px solid var(--sel); border-radius: 9px; color: var(--ink);
+}
+
+/* An address or a key, in full and selectable — the two strings nobody can
+   retype from memory. */
+.sb-full {
+  display: block;
+  padding: 8px 10px;
+  background: var(--accent-ink); border: 1px solid var(--sel); border-radius: 9px;
+  font-family: ui-monospace, Consolas, monospace; font-size: 10.5px;
+  word-break: break-all; user-select: all; color: var(--muted);
+}
+.sb-key { border-color: var(--err-line); color: var(--err-ink); }
+
+/* Which mode you are in, from every tab.
+   Deliberately asymmetric: paper is a quiet note, live is a warning, because
+   the cost of missing it runs in one direction only. */
+.sb-mode {
+  flex: none;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: var(--surface-lift);
+  border: 1px solid var(--line);
+  color: var(--faint);
+}
+.sb-mode b { color: var(--muted); letter-spacing: 0.06em; margin-right: 6px; }
+.sb-mode.live {
+  background: linear-gradient(90deg, var(--err-bg), var(--err-bg));
+  border-color: var(--err-line);
+  color: var(--err-ink);
+}
+.sb-mode.live b { color: var(--err); }
+
+/* Both directions on a holding: getting out should never be harder than
+   getting in. */
+.sb-actions { display: flex; gap: 6px; flex: none; }
+/* On a holding the actions are a row of their own, so each control takes an
+   equal share of the width rather than shrinking to its label. */
+.sb-asset .sb-actions { margin-left: 0; }
+.sb-asset .sb-actions > button { flex: 1; padding: 7px 4px; }
+.sb-sell {
+  padding: 6px 11px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--err-line); border-radius: 9px;
+  background: var(--err-bg); color: var(--err-ink);
+}
+.sb-sell:disabled, .sb-actions .sb-buy:disabled { opacity: 0.5; }
+
+/* Everything above the conversation scrolls in its own right, so opening the
+   chat takes room from the panels rather than pushing them off the bottom. */
+.sb-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Shut, the chat is one line. It should not cost 40% of the rail to sit there
+   unused when holdings are what the panel is for. */
+.sb-chatbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--sel);
+  background: linear-gradient(90deg, var(--surface-lift), var(--raised));
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sb-chatbar:hover { border-color: var(--sel-line); }
+/* The one bar the rail keeps at its foot: the brand gradient, as in the Live
+   Market, so it reads as the way in rather than a caption. */
+.sb-chatbar { background: linear-gradient(135deg, #00d4ff 0%, #1c4fe8 52%, #8b3dff 100%); color: #fff; border: 0; font-weight: 700; }
+.sb-chatbar .sb-chatspark, .sb-chatbar .dim { color: rgba(255, 255, 255, 0.85); }
+.sb-chatbar .sb-chatcount { background: #fff; color: #1c4fe8; }
+.sb-chatspark { color: var(--accent); }
+.sb-chatbar .dim { margin-left: auto; }
+.sb-chatcount {
+  background: var(--accent); color: var(--accent-ink);
+  border-radius: 999px; padding: 1px 7px; font-size: 10px;
+}
+
+/* Open, it takes the room it needs and gives it back on request. */
+.sb-chat { flex: 0 0 60%; max-height: 60%; }
+.sb-chathead { display: flex; align-items: center; justify-content: space-between; }
+.sb-min {
+  background: none; border: 0; color: var(--faint); font-size: 15px; cursor: pointer;
+  padding: 0 4px;
+}
+.sb-min:hover { color: var(--ink); }
+
+/* Check against the chain, by hand. The backend keeps its own floor between
+   checks, so leaning on this does nothing but say so. */
+.sb-refresh {
+  margin-left: 8px;
+  width: 26px; height: 26px; flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-lift);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.sb-refresh:hover { border-color: var(--sel-line); }
+.sb-refresh:disabled { opacity: 0.5; cursor: default; }
+
+/* Asking before something irreversible, in the rail's own voice.
+   This was `confirm()`, which renders as the browser's dialog — a different
+   design, and one that truncates the sentence explaining what is about to
+   happen. A warning nobody finishes reading is not a warning. */
+.sb-danger {
+  border: 1px solid var(--err-line);
+  background: linear-gradient(180deg, var(--err-bg), var(--err-bg));
+  border-radius: 11px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sb-danger p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--err-ink);
+}
+.sb-danger .sb-cta { grid-template-columns: 1fr auto; }
+.sb-danger .sb-primary { background: linear-gradient(90deg, var(--sell), var(--err)); color: var(--sel-ink); }
+
+/* With no panel open, the holdings are the whole point of the rail, so they
+   take the room a panel would have. The scrolling area above the tabs owns the
+   overflow, so the list can simply be as long as it is. */
+.sb-portfolio.wide .sb-assets { max-height: none; }
+
+/* The tabs sit below the scrolling area now, so they never scroll away. */
+.sb .sb-tabs { margin-top: auto; }
+
+/* The open panel fills what is left of the rail.
+   Every panel had a fixed ceiling — 42vh for a feature, 34vh for the holdings
+   — chosen when they were stacked above each other and something had to give.
+   Now that only one is open at a time, that ceiling just leaves the bottom
+   third of the rail empty while the list inside it is scrolling. So the last
+   panel takes the remaining height and its own list scrolls within it. */
+.sb-scroll { gap: 10px; }
+.sb-scroll > .sb-panel:last-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: none;
+  /* Not `hidden`. A panel made of sections has no single inner list to hand
+     the overflow to, so anything past the fold was simply clipped — no
+     scrollbar, no indication, the rest of the list gone. Settings is that
+     panel. Where there *is* an inner list it takes the height first and this
+     never fires. */
+  overflow-y: auto;
+}
+.sb-scroll > .sb-panel:last-child .sb-list,
+.sb-scroll > .sb-panel:last-child .sb-assets {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+/* The heading of a filling panel must not be squeezed by its own list. */
+.sb-scroll > .sb-panel:last-child > .sb-title,
+.sb-scroll > .sb-panel:last-child > .sb-phead,
+.sb-scroll > .sb-panel:last-child > .sb-seg { flex: none; }
+/* Settings rows and sections keep their height when the panel becomes a flex
+   column; without this they compress to fit whatever is expanded.
+   `.sb-sec` is here because grouping the rows into sections put a wrapper
+   between the panel and the rows, and a `>` selector naming only `.sb-setbtn`
+   quietly stopped matching anything the day that wrapper arrived. */
+.sb-scroll > .sb-panel:last-child > .sb-setbtn,
+.sb-scroll > .sb-panel:last-child > .sb-sec { flex: none; }
+
+/* Visible on a dark panel, and wide enough to grab. The default is a sliver
+   of near-black on near-black, which reads as "there is nothing more here". */
+.sb-scroll > .sb-panel:last-child::-webkit-scrollbar,
+.sb-setopen::-webkit-scrollbar,
+.sb-list::-webkit-scrollbar,
+.sb-assets::-webkit-scrollbar { width: 9px; }
+.sb-scroll > .sb-panel:last-child::-webkit-scrollbar-thumb,
+.sb-setopen::-webkit-scrollbar-thumb,
+.sb-list::-webkit-scrollbar-thumb,
+.sb-assets::-webkit-scrollbar-thumb {
+  background: var(--sel);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.sb-scroll > .sb-panel:last-child::-webkit-scrollbar-thumb:hover,
+.sb-setopen::-webkit-scrollbar-thumb:hover,
+.sb-list::-webkit-scrollbar-thumb:hover,
+.sb-assets::-webkit-scrollbar-thumb:hover { background: var(--slate-bg); background-clip: content-box; }
+
+/* The portfolio as one line, for the settings tab. Same shape as the shut
+   chat bar, because they do the same job: keep something present without
+   letting it take the screen. */
+.sb-portbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--sel);
+  background: linear-gradient(90deg, var(--surface-lift), var(--raised));
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.sb-portbar:hover { border-color: var(--sel-line); }
+.sb-portbar b { font-size: 13px; color: var(--ink); }
+.sb-portspark { color: var(--accent); }
+.sb-portbar .dim { margin-left: auto; font-size: 11px; }
+
+/* The mode strip is a button now, and folds to a rule.
+   Folded it is still there: which money a Buy spends is not a detail to be
+   dismissed, and an absent warning reads exactly like a safe one. Four pixels
+   of red across the top of the rail says it at no cost in space. */
+.sb-mode {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sb-mode .dim { margin-left: auto; }
+.sb-mode.mini {
+  height: 5px;
+  padding: 0;
+  border-radius: 3px;
+  min-height: 5px;
+}
+.sb-mode.live.mini { background: var(--err); border-color: var(--err); }
+
+/* Collapse the portfolio from its own header. */
+.sb-phead { display: flex; align-items: flex-start; gap: 8px; }
+.sb-fold {
+  order: 2;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: var(--faint);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.sb-fold:hover { color: var(--ink); }
+
+/* Room for the dock button beside the chain and the wallet. */
+
+.sb-dockbtn {
+  height: 38px;
+  width: 34px;
+  flex: none;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-lift);
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.sb-dockbtn:hover { border-color: var(--sel-line); }
+
+/* The drag handle must not swallow the clicks on the controls sitting in it. */
+.sb-top [data-tauri-drag-region] { -webkit-app-region: drag; }
+
+/* A second view of the same panel, sitting where its title was. */
+.sb-subtabs { display: flex; gap: 6px; margin-bottom: 10px; flex: none; }
+.sb-subtabs button {
+  height: 28px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-lift);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-subtabs button.on {
+  background: linear-gradient(180deg, var(--line), var(--line-soft));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sb-subtabs button:disabled { opacity: 0.55; cursor: default; font-weight: 600; }
+.sb-soon {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border: 1px solid var(--sel);
+  border-radius: 999px;
+  padding: 1px 5px;
+}
+
+/* The rail folded to the screen edge: thirty pixels, and still a door.
+   Closing used to hide the window outright, which — with skipTaskbar set —
+   left a running app with nothing on screen and only a tray icon Windows had
+   tucked under the overflow arrow. That is indistinguishable from a crash. */
+.sb-sliver {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--raised) 100%);
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+}
+.sb-sliver:hover { background: linear-gradient(180deg, var(--raised) 0%, var(--line-soft) 100%); }
+/* Live is worth knowing before the rail is even open. */
+.sb-sliver.live { border-color: var(--err); box-shadow: inset 2px 0 0 var(--err); }
+/* Thirty pixels wide at its narrowest, so the mark shrinks with it. */
+.sb-sliver .sb-mark { width: 20px; height: 20px; }
+.sb-slivertext {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The mark, at the sizes it survives.
+
+   The chrome uses the BotBun robot head (src/assets/botbun-logo.png) on its
+   own; the BOTBUN wordmark is set as text beside it where there is room. */
+.sb-mark {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+  /* The emblem carries its own glow; a little more of it lifts the mark off
+     a near-black panel without a border around it. */
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 28%, transparent));
+  /* The header mark sits inside the window's drag region. Without this, a
+     drag starting on the image is a native image-drag and the window stays
+     put — the one spot in the handle that would not move the rail. */
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.sb-wordmark { display: flex; align-items: center; gap: 7px; }
+.sb-wordmark b { letter-spacing: 0.06em; }
+
+/* The wait.
+
+   A single unchanging word is indistinguishable from a hung app, which is how
+   "Thinking…" read when the model took three minutes. The dots move, the stage
+   changes, and the seconds count — the last of those is the one that actually
+   proves something is still running. */
+.sb-working { display: flex; flex-direction: column; gap: 5px; }
+.sb-workline { display: flex; align-items: center; gap: 8px; }
+.sb-workstage { color: var(--muted); font-size: 11.5px; }
+.sb-workline small {
+  margin-left: auto;
+  color: var(--dimmer);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-worknote { color: var(--dimmer); font-size: 10px; line-height: 1.4; }
+.sb-workdots { display: flex; gap: 3px; flex: none; }
+.sb-workdots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: sb-pulse 1.1s ease-in-out infinite;
+}
+.sb-workdots i:nth-child(2) { animation-delay: 0.16s; }
+.sb-workdots i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes sb-pulse {
+  0%, 80%, 100% { opacity: 0.22; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* A decision at the end of a read.
+
+   The answer about a token used to finish as prose, so acting on it meant
+   retyping the address that had just been pasted in. */
+.sb-msgacts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.sb-msgacts .sb-buy { flex: 1; padding: 7px 10px; }
+.sb-msgchart {
+  flex: none;
+  padding: 7px 10px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-lift);
+  color: var(--muted);
+  cursor: pointer;
+}
+.sb-msgchart:hover { border-color: var(--accent); color: var(--accent); }
+
+/* A token's badge: letters underneath, artwork over them, chain in the corner.
+
+   The letters are not a placeholder to be replaced — they are what the row
+   draws with, and the artwork is layered on top once it has loaded. A feed
+   image that is missing, slow or 404s therefore costs nothing: the row looked
+   finished before it arrived and looks the same after it fails.
+
+   The chain mark overlaps the corner because a merged list asks "which chain"
+   of every row, and a column for it would take width the symbol needs. */
+.sb-iconwrap { position: relative; display: inline-block; flex: none; }
+.sb-iconart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--surface-lift);
+}
+.sb-chainmark {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  object-fit: cover;
+  /* Ringed in the panel's own colour so the mark reads as sitting on top of
+     the icon rather than merging into its edge. These logos are full-bleed
+     squares on their own brand colour, so without the ring a bright logo
+     runs straight into the token beneath it. */
+  border: 1.5px solid var(--surface-lift);
+  background: var(--surface-lift);
+}
+
+/* Choosing where to look for a pasted address.
+
+   Shown only while an address is being resolved. On a name search the list
+   already carries a chain mark on every row, and a control repeating that is
+   one more thing to read for no answer. */
+.sb-lookrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 4px;
+  font-size: 10.5px;
+}
+.sb-lookrow button {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-lift);
+  color: var(--muted);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.sb-lookrow button.on { border-color: var(--accent); color: var(--accent); }
+
+/* Setup, as a shape you can see before you start.
+
+   A running "3 of 6" says how far but not through what, and gives no way to
+   tell a step you must do from one you need not. Naming all six means the
+   whole thing is visible at the first screen — including that it is short. */
+.sb-steps {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+.sb-steps li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding-right: 6px;
+  color: var(--dimmer);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.sb-stepdot {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 8.5px;
+  font-weight: 800;
+}
+.sb-steps li.done { color: var(--faint); }
+.sb-steps li.done .sb-stepdot { border-color: var(--sel-line); color: var(--accent); }
+.sb-steps li.here { color: var(--ink); }
+.sb-steps li.here .sb-stepdot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Whether this step is one you have to do. Said once, in its own line, rather
+   than buried in the paragraph explaining what the step is for. */
+.sb-need {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.sb-need.required { color: var(--accent); }
+.sb-need.advised { color: var(--warn); }
+.sb-need.optional { color: var(--faint); font-weight: 600; }
+
+/* Setup, read back. One line per decision, each next to the way to change it.
+
+   The rows that would worry someone are tinted rather than hidden: no password
+   and no AI are both legitimate choices, and both are worth seeing once before
+   the first trade rather than discovering later. */
+.sb-reviewlist { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.sb-reviewrow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-ink);
+}
+.sb-reviewrow.warn { border-color: var(--err-line); }
+.sb-reviewrow .sb-rmain b { font-size: 12px; }
+.sb-reviewrow .sb-rmain small { color: var(--faint); font-size: 10.5px; }
+.sb-reviewrow.warn .sb-rmain small { color: var(--warn-dim); }
+.sb-reviewtop { display: flex; align-items: center; gap: 8px; width: 100%; }
+.sb-reviewrow .sb-msgchart { margin-left: auto; padding: 5px 9px; font-size: 10.5px; }
+/* The fix, under the row that named the problem. */
+.sb-reviewfix { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.sb-reviewfix .sb-addr { flex: 1 1 220px; margin-bottom: 0; height: 34px; font-size: 11px; }
+.sb-reviewfix .sb-primary { flex: none; height: 34px; padding: 0 14px; font-size: 11.5px; }
+.sb-reviewfix p { width: 100%; margin: 0; }
+
+/* Setup takes the whole window, which during setup is a window and not a rail.
+
+   `.sb` is a fixed 380 because that is the shape it settles into. While setup
+   is on screen the window is opened out and centred, so the column follows —
+   capped, because a form measured in full screen widths is no easier to read
+   than one measured in three hundred pixels, only differently hard. */
+/* `.sb` paints the rail's gradient and setup is an `.sb` as well, so its
+   background has to be turned off here too or it shows through as the same
+   black rectangle by another name. */
+.sb.sb-setupwide { background: transparent; border-left: 0; }
+
+.sb-setupwide {
+  /* The whole window, not a column in it.
+  
+     In the docked window this was merely narrow. In the full window it was
+     wrong: the rail is one panel of three, so setup appeared squeezed into the
+     right-hand third with the dashboard still showing beside it — a form asking
+     for a private key, next to a trending list. Setup is not a panel of the app;
+     it is the thing standing in front of it. */
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: auto;
+  max-width: none;
+  border-left: 0;
+  overflow-y: auto;
+  /* No page behind the card at all.
+  
+     This was a dark page with a card floating on it, and the window it lives
+     in is undecorated and already declared `transparent: true`. So the page
+     was never a backdrop — it was the app painting a black rectangle around
+     its own content, which is why the card always looked too small for the
+     window no matter what the window was sized to.
+  
+     Painting nothing lets the window's transparency through, and what is on
+     screen is the card and its shadow and nothing else. The rail keeps its own
+     background; this only applies while setup is up. */
+  padding: 0;
+  background: transparent;
+  background-image: none;
+}
+.sb-setupwide .sb-first {
+  /* Capped and centred, not pinned to the top of a tall empty page.
+  
+     Capped because a form measured in full screen widths is no easier to read
+     than one measured in three hundred pixels, only differently hard. Centred
+     because the alternative is what it looked like: a small card at the top of
+     a large black rectangle, where the emptiness reads as something missing
+     rather than as room.
+  
+     `margin: auto` rather than `justify-content`, which cannot be scrolled back
+     past when the content is taller than the window. */
+  max-width: 600px;
+  width: 100%;
+  margin: auto;
+  flex: none;
+  padding: 22px;
+}
+
+/* The reasons. Longer than a label and shorter than a page: what this step is
+   for, and what it costs to get wrong. */
+.sb-why {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+.sb-why b { color: var(--muted); font-weight: 700; }
+.sb-why.warn {
+  padding: 9px 11px;
+  border: 1px solid var(--err-line);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.sb-why.warn b { color: var(--warn); }
+
+/* Three limits, side by side, so the shape of them is visible at once —
+   per trade inside per day inside per week. */
+.sb-capsrow {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.sb-capsrow label { font-size: 10px; white-space: nowrap; }
+.sb-capsrow input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--sel);
+  border-radius: 8px;
+  background: var(--accent-ink);
+  color: var(--ink);
+  font-size: 11.5px;
+}
+.sb-reviewfix .sb-secretwrap, .sb-reviewfix > .sb-why { width: 100%; }
+
+/* What a password has to be, ticked off as it is typed.
+
+   The rules are shown before they are broken rather than as an error after —
+   a list that fills in green as you type says what is wanted; the same three
+   facts delivered as a rejection say only that you got it wrong. */
+.sb-rules { margin: 4px 0 10px; padding: 0 0 0 2px; list-style: none; }
+.sb-rules li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--dimmer);
+}
+.sb-rules li::before {
+  content: "¹3";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.sb-rules li.ok { color: var(--muted); }
+.sb-rules li.ok::before { color: var(--accent); }
+
+/* A private key you can copy without reading.
+
+   Blurred rather than replaced with dots, so it is visibly the key — the right
+   length, the right shape — while being unreadable. Copy and Save need no
+   sight of it at all; View is there for someone writing it down, and is the
+   only path that puts it on screen where a screenshot or a screen share can
+   take it. `user-select: none` so a drag cannot lift what the blur hides. */
+.sb-blurred {
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+  color: var(--muted);
+}
+.sb-keyacts { display: flex; gap: 6px; margin-bottom: 6px; }
+.sb-keyacts .sb-primary { flex: 1; height: 34px; font-size: 12px; }
+.sb-keyacts .sb-msgchart { flex: 1; height: 34px; }
+
+/* The setup card, closer to the reference: a heavier frame, more air between
+   the question and the controls, and a rule under the brand. */
+.sb-setupwide .sb-first {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--surface-lift), var(--bg));
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.45);
+}
+.sb-setupwide .sb-firsthead {
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.sb-setupwide .sb-title { font-size: 21px; letter-spacing: -0.02em; margin: 14px 0 6px; }
+.sb-setupwide .sb-primary,
+.sb-setupwide .sb-secondary { height: 46px; font-size: 13.5px; }
+.sb-setupwide .sb-addr { height: 44px; }
+
+/* Money in, money out. */
+.sb-money { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.sb-money button {
+  height: 32px;
+  background: var(--surface-lift);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-money button.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+.sb-money button:disabled { opacity: 0.5; cursor: default; }
+
+.sb-moneybox {
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--accent-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sb-moneybox .sb-addr { margin-bottom: 0; }
+.sb-amtrow { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.sb-amtrow button {
+  padding: 0 12px;
+  background: var(--surface-lift);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The QR, on white, because a code rendered on a dark ground is a code half
+   the scanners in the world will not read. */
+.sb-qr {
+  background: var(--sel-ink);
+  border-radius: 10px;
+  padding: 8px;
+  align-self: center;
+  line-height: 0;
+}
+.sb-qr svg { width: 172px; height: 172px; display: block; }
+
+/* The address and its copy button on one line. */
+.sb-addrline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid var(--sel);
+  background: var(--accent-ink);
+  border-radius: 9px;
+  padding: 7px 8px;
+}
+.sb-addrline code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  word-break: break-all;
+  user-select: all;
+}
+.sb-addrline button {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1px solid var(--sel);
+  border-radius: 7px;
+  background: var(--surface-lift);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.sb-addrline button:hover { border-color: var(--sel-line); }
+
+.sb-sweptlist { display: flex; flex-direction: column; gap: 4px; }
+
+/* Two controls fit beside the chain and the wallet when docked; one when not.
+   The wallet address gives up the room, since it is the part that can be read
+   from its first and last few characters. */
+
+
+/* A label beside a field, in the same grid the key row uses. */
+.sb-keyrow > span.dim { align-self: center; font-size: 11px; }
+
+/* The simulation: what the pool would actually pay, and what it costs.
+   A mid price is the number nobody gets, so the real one is given its own
+   block rather than sitting quietly in the receive field. */
+.sb-sim {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-ink);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+.sb-simrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 11px;
+}
+.sb-simrow span { color: var(--faint); }
+.sb-simrow b { font-size: 11.5px; color: var(--ink); text-align: right; }
+.sb-warnc { color: var(--warn); }
+.sb-simtag {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--faint);
+  border: 1px solid var(--sel);
+  border-radius: 999px;
+  padding: 1px 5px;
+  margin-right: 6px;
+}
+
+/* One line of history. The dot carries the kind, so the eye can find a
+   withdrawal among a run of trades without reading any of them. */
+.sb-act {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 9px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.sb-act:last-child { border-bottom: 0; }
+.sb-act b { font-size: 0.82rem; }
+.sb-act small { display: block; color: var(--faint); font-size: 10.5px; margin-top: 2px; }
+.sb-actdot {
+  width: 7px; height: 7px; border-radius: 999px; flex: none;
+  background: var(--slate-bg);
+}
+.sb-actdot.buy { background: var(--up); }
+.sb-actdot.sell { background: var(--err); }
+.sb-actdot.withdraw { background: var(--warn); }
+.sb-actdot.halt, .sb-actdot.refusal { background: var(--err); }
+.sb-actdot.setting { background: var(--accent); }
+/* Paper trades are real events and not real money, so they are stated and
+   muted rather than coloured like the ones that moved funds. */
+.sb-actdot[class*="paper-"] { background: var(--sel-line); }
+
+/* The swap's own settings, reachable from the swap. */
+.sb-swaphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sb-swaphead b { font-size: 15px; }
+.sb-gear {
+  width: 28px; height: 28px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-lift); color: var(--muted); font-size: 13px; cursor: pointer;
+}
+.sb-gear:hover { border-color: var(--sel-line); }
+.sb-gear.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+
+.sb-sliprow { display: flex; gap: 4px; align-items: center; }
+.sb-sliprow button {
+  padding: 3px 8px; font-size: 10.5px;
+  background: var(--surface-lift); border: 1px solid var(--line); border-radius: 7px; color: var(--muted);
+  cursor: pointer;
+}
+.sb-sliprow button.on { background: linear-gradient(180deg, var(--line), var(--line-soft)); border-color: var(--accent); color: var(--accent); }
+.sb-sliprow input {
+  width: 46px; height: 24px; padding: 0 6px; font-size: 10.5px;
+  background: var(--accent-ink); border: 1px solid var(--sel); border-radius: 7px; color: var(--ink);
+}
+
+/* The gear's panel: one setting, stated, with room to say what it does. */
+.sb-gearbox {
+  border: 1px solid var(--sel);
+  border-radius: 11px;
+  background: var(--accent-ink);
+  padding: 11px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.sb-gearhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sb-gearbox .sb-sliprow input { flex: 1; min-width: 0; }
+.sb-gearbox .sb-empty { font-size: 10.5px; }
+
+/* Confirm, beside the button it governs. */
+.sb-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.sb-confirm input { width: 15px; height: 15px; accent-color: var(--blue); cursor: pointer; }
+.sb-confirm b { color: var(--warn); font-weight: 600; }
+
+/* The confirm row is one line, and what it costs goes beneath it. Trailing the
+   label wrapped the text and left the checkbox stranded above two lines. */
+.sb-confirm { align-items: center; white-space: nowrap; }
+.sb-confirm span { line-height: 1; }
+.sb-confirmoff { margin: 4px 0 0 23px; font-size: 10.5px; }
+
+/* Trade speed: three choices in one small control, and one line on what the
+   choice costs on this chain. */
+.sb-speed { margin-top: 10px; }
+.sb-speedrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--muted); }
+.sb-speedseg { display: inline-flex; padding: 2px; gap: 2px; background: var(--surface-lift); border: 1px solid var(--line); border-radius: 9px; }
+.sb-speedseg button {
+  height: 22px; padding: 0 10px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--faint); font-size: 10.5px; font-weight: 600; cursor: pointer;
+}
+.sb-speedseg button:hover { color: var(--ink); }
+.sb-speedseg button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); color: var(--accent); }
+.sb-speed small { display: block; margin-top: 4px; font-size: 10.5px; line-height: 1.4; color: var(--faint); }
+.sb-sheetbox .sb-speed { padding: 8px 0; margin-top: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+/* Where the time went on a fill, under the result. */
+.sb-timing { margin: 4px 0 0; font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* The first run takes the whole rail. There is nothing else to look at until
+   there is a wallet, and offering the rest would only be offering dead ends. */
+.sb-first { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.sb-firsthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+.sb-firsthead b { font-size: 15px; }
+.sb-firsthead .dim { font-size: 11px; }
+.sb-first .sb-addr { margin-bottom: 0; }
+.sb-first .sb-wide { margin-top: 2px; }
+
+/* Copy the address, or go and look at the chart. Two things wanted on every
+   row of a list of tokens, and neither of them is the price. */
+.sb-rowacts { display: flex; gap: 3px; flex: none; }
+.sb-rowacts button {
+  width: 22px; height: 22px;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-lift); color: var(--faint);
+  font-size: 11px; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+}
+.sb-rowacts button:hover { color: var(--ink); border-color: var(--sel-line); }
+.sb-row .sb-rank { width: 12px; }
+
+/* The copy sits with the name it copies, not at the end of the row. */
+.sb-symline { display: inline-flex; align-items: center; gap: 5px; }
+.sb-copyi {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  /* Larger than the label it sits beside. Without a box the glyph is the whole
+     target, and a 11px mark is one people miss and then mis-hit. */
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sb-copyi:hover { color: var(--ink); }
+
+/* A password you can look at while you hold the button. Confirming one you
+   cannot read is how people set a password they cannot reproduce — and here
+   that costs the wallet, because there is no reset. */
+.sb-secret { position: relative; display: flex; align-items: center; }
+.sb-secret input { flex: 1; padding-right: 34px; }
+.sb-secret button {
+  position: absolute; right: 8px;
+  border: 0; background: none; padding: 0;
+  color: var(--faint); font-size: 14px; line-height: 1; cursor: pointer;
+}
+.sb-secret button:hover { color: var(--ink); }
+
+/* Who is answering, beside the answers. */
+.sb-who {
+  margin-left: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.sb-modelsel {
+  width: 100%; height: 34px; padding: 0 8px; font-size: 11px;
+  background: var(--accent-ink); border: 1px solid var(--sel); border-radius: 9px; color: var(--ink);
+}
+
+/* --- settings, in sections ------------------------------------------------
+   Eight rows in a flat list is eight things to read before finding one. Four
+   groups is a glance and then one group. The heading carries what the group is
+   for, so a row can stay a single line: its name, its current value, and a
+   chevron if there is more behind it. */
+.sb-sec {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-lift) 60%, transparent);
+  padding: 4px 11px 6px;
+  margin-bottom: 10px;
+}
+.sb-sechead {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 9px 0 7px;
+}
+.sb-sechead b { font-size: 12px; letter-spacing: 0.01em; }
+.sb-sechead .dim { font-size: 10px; margin-left: auto; text-align: right; }
+.sb-secicon { color: var(--accent); font-size: 10px; }
+
+/* Inside a section the rows lose their own border: the section is the frame,
+   and two nested boxes read as a mistake. */
+.sb-sec .sb-setrow,
+.sb-sec .sb-setbtn { border-bottom-color: color-mix(in srgb, var(--line) 40%, transparent); }
+.sb-sec > *:last-child .sb-setbtn,
+.sb-sec > .sb-setrow:last-child { border-bottom: 0; }
+
+/* Two kinds of thing you can type, and they are handled by different halves
+   of the app. Worth saying, because the difference decides whether the answer
+   is exact or considered. */
+.sb-chiphead {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dimmer);
+  margin: 2px 0 5px;
+}
+.sb-chiphead + .sb-chips { margin-bottom: 9px; }
+
+/* A pool this app cannot route. Said on the row rather than at the end of a
+   confirmation, because by then a size has been chosen and read over. */
+.sb-noroute {
+  flex: none;
+  padding: 6px 9px;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: var(--warn-bg);
+  color: var(--warn-dim);
+  white-space: nowrap;
+}
+
+/* The open models, sized against this machine. A list rather than a select:
+   the size and the fit are the whole decision, and a dropdown hides both
+   until after the choice is made. */
+.sb-lm { display: flex; flex-direction: column; gap: 6px; margin-bottom: 9px; }
+.sb-lmrow {
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  padding: 8px 9px;
+  background: var(--surface-lift);
+}
+.sb-lmrow.on { border-color: var(--blue); background: var(--raised); }
+.sb-lmtop { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.sb-lmtop b { font-size: 12px; }
+.sb-lmtop .dim { font-size: 11px; }
+.sb-lmbest {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--accent-ink);
+}
+.sb-lmfit { font-size: 10px; margin-left: auto; }
+.sb-lmfit.good { color: var(--up); }
+.sb-lmfit.tight { color: var(--warn-dim); }
+.sb-lmfit.too_big { color: var(--dimmer); }
+.sb-lmblurb { margin: 4px 0 7px; font-size: 11px; color: var(--faint); line-height: 1.35; }
+.sb-lmrow button {
+  width: 100%;
+  padding: 5px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+  cursor: pointer;
+}
+.sb-lmrow button:disabled { opacity: 0.45; cursor: default; }
+.sb-lmrow.on button { border-color: var(--blue); }
+
+/* A download in progress. The bar exists because a percentage on its own does
+   not show whether anything is still moving, and a stalled pull and a slow one
+   look identical until you watch the fill. */
+.sb-lmbar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--raised);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.sb-lmbar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent));
+  transition: width 0.25s ease;
+}
+.sb-lmprog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--faint);
+}
+.sb-lmcancel {
+  width: auto !important;
+  padding: 3px 10px !important;
+  border-color: var(--err-line) !important;
+  background: var(--err-bg) !important;
+  color: var(--err-ink) !important;
+}
+.sb-lmcancel:hover { background: var(--err-bg) !important; }
+
+/* Backing out of the list. Deliberately not a primary button: keeping what
+   already works is the safe path, not the exciting one. */
+.sb-lmkeep {
+  width: 100%;
+  padding: 6px;
+  font-size: 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  margin-bottom: 9px;
+}
+.sb-lmkeep:hover { background: var(--raised); color: var(--muted); }
+
+/* Replacing what is answering. Said in full before it happens, because the
+   order things occur in is the whole reassurance. */
+.sb-lmconfirm {
+  border: 1px solid var(--sel-line);
+  border-radius: 9px;
+  background: var(--raised);
+  padding: 10px;
+  margin-bottom: 9px;
+}
+.sb-lmconfirm b { font-size: 12px; color: var(--ink); }
+.sb-lmconfirm p { margin: 6px 0 9px; font-size: 11px; color: var(--faint); line-height: 1.4; }
+.sb-lmconfirmrow { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; }
+.sb-lmconfirmrow button {
+  padding: 6px;
+  font-size: 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Where the gigabytes go. Its own block, because it is a property of the
+   machine rather than of any one model. */
+.sb-store {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 9px;
+}
+.sb-storeline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.sb-storeline code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--muted);
+}
+.sb-storeline b { color: var(--ink); }
+.sb-storewarn {
+  margin: 0 0 8px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: var(--warn-bg);
+  border: 1px solid var(--err-line);
+  color: var(--warn-ink);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.sb-storewarn code { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+.sb-storecarry {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  font-size: 10.5px;
+  color: var(--faint);
+  line-height: 1.4;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.sb-storecarry input { margin-top: 2px; flex: none; }
+
+/* Nested inside the row that raised it, rather than floating at the foot of
+   the list. It already sits inside the row's padding and border, so it drops
+   its own outer margin and goes a shade darker to read as inset. */
+.sb-lmrow .sb-lmconfirm {
+  margin: 0;
+  padding: 9px;
+  background: var(--surface-lift);
+  border-color: var(--sel-line);
+}
+
+/* Stop-loss and take-profit on a holding row. Shows the levels once set, so
+   a protected position looks different from an unprotected one at a glance. */
+.sb-exit {
+  padding: 4px 7px;
+  font-size: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--faint);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sb-exit.on { border-color: var(--sel-line); background: var(--raised); color: var(--up); }
+/* Two levels, two cards.
+
+   This was a grid of two half-width columns, each holding a flex line of
+   label, input and unit. At the rail's 380px that left about 165px to fit
+   "Stop", a number and "% down", so the input squeezed down to a sliver and
+   the label collided with the unit — the number, which is the only part
+   anyone is actually setting, ended up the smallest thing in the row.
+
+   Stacking inside each card gives the number the full width of its column and
+   a size worth reading, and leaves a line underneath to say what it does in
+   words rather than making "8" and "% down" be read together. */
+.sb-exitrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sb-exitfield {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-ink);
+  cursor: text;
+}
+/* The card is the input as far as the eye is concerned, so the card takes the
+   focus ring — in the colour of the side it sets. */
+.sb-exitfield.stop:focus-within { border-color: var(--err-ink); }
+.sb-exitfield.target:focus-within { border-color: var(--up); }
+.sb-exitlabel {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.sb-exitfield.stop .sb-exitlabel { color: var(--err-ink); }
+.sb-exitfield.target .sb-exitlabel { color: var(--up); }
+.sb-exitinput { display: flex; align-items: baseline; gap: 2px; min-width: 0; }
+.sb-exitinput input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sb-exitinput input::placeholder { color: var(--slate); font-weight: 700; }
+/* The same level, stated rather than asked for. Matched to the input it
+   replaces so the confirmation does not change shape depending on where the
+   order came from. */
+.sb-exitvalue {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sb-exitinput i {
+  flex: none;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dimmer);
+}
+.sb-exitfield small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: var(--dimmer);
+  /* Two words or six, the card must not change height as it is typed into. */
+  min-height: 12px;
+}
+
+/* Closed by default on a buy, because most buys do not want levels. */
+.sb-exitadd {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px;
+  border: 1px dashed var(--sel);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-exitadd:hover { border-color: var(--accent); color: var(--accent); }
+.sb-exitbox {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-lift) 60%, transparent);
+}
+.sb-exithead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sb-exithead b { font-size: 11px; }
+.sb-exitclose {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dimmer);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sb-exitclose:hover { color: var(--err-ink); }
+.sb-exitwarn {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--warn-dim);
+}
+.sb-exitbtns { display: flex; gap: 6px; margin-top: 9px; }
+.sb-exitbtns button {
+  flex: 1;
+  padding: 5px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Leaving without acting. Quieter than the two beside it, because doing
+   nothing should not look like the recommended action. */
+.sb-exitcancel { flex: 0 0 auto; color: var(--faint); }
+.sb-exitcancel:hover { color: var(--muted); }
+
+/* The holding row now carries a name, two icon buttons, and a line of figures
+   under it. Keep the figures on one line and let them shrink rather than wrap
+   the row to two heights. */
+.sb-asset .sb-symline { display: flex; align-items: center; gap: 4px; }
+.sb-asset .sb-aname small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The header, on one line. It carried forty characters of hex and five
+   buttons, wrapped to two rows, and the second row covered the portfolio. */
+/* The chain name is the only part that may shrink; every button keeps its
+   size and its place on the one row. */
+.sb-top { flex-wrap: nowrap; }
+/* Its own width, and the spare space pushed to the buttons rather than
+   swallowed by a name. `flex: 1 1 auto` made the chain pill grow to fill the
+   row, so five controls were squeezed against the edge while a long name
+   sat in a pill twice the width of its text. */
+.sb-walleti, .sb-dockbtn, .sb-bell { flex: 0 0 auto; }
+/* The wallet as an icon: the funded dot, which is the fact worth seeing, and
+   nothing else until it is asked for. */
+.sb-walleti {
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  font-size: 13px;
+  background: var(--surface-lift);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sb-walleti.on { border-color: var(--blue); background: var(--raised); }
+.sb-walletbox {
+  flex: none;
+  border: 1px solid var(--sel-line);
+  border-radius: 11px;
+  background: var(--raised);
+  padding: 10px;
+}
+.sb-walletrow code {
+  display: block;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  word-break: break-all;
+  line-height: 1.4;
+}
+.sb-walletbtns { display: flex; gap: 6px; margin-top: 8px; }
+.sb-walletbtns button {
+  flex: 1;
+  padding: 5px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Up is green and down is red, everywhere. `.sb-asset small` sets the muted
+   grey for the line under a symbol, and at one class more specific than `.pos`
+   and `.neg` it was quietly winning — so the one number on the row that is
+   supposed to be read at a glance was the same colour as the quantity beside
+   it, whichever way the position had gone. */
+.sb-asset small.pos, .sb-rmain small.pos { color: var(--up); }
+.sb-asset small.neg, .sb-rmain small.neg { color: var(--err); }
+
+/* Fill the window rather than assert a width into it.
+   `.sb` was a fixed 380px inside a 300px window, so instead of reflowing, the
+   content overflowed and rows printed over each other — a symbol on top of a
+   price, a quantity on top of a percentage. The window decides the width now;
+   the rail lays out to whatever it is given. */
+.sb { width: 100%; }
+
+/* What the app did, and what was asked of it. */
+.sb-hist { display: flex; flex-direction: column; max-height: 46vh; overflow-y: auto; }
+.sb-histrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+}
+.sb-histrow:last-child { border-bottom: 0; }
+.sb-histmain { flex: 1; min-width: 0; }
+.sb-histmain b { display: block; font-size: 11.5px; color: var(--ink); }
+.sb-histmain small { display: block; font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+.sb-histrow .dim { font-size: 10px; white-space: nowrap; flex: none; }
+/* Turning on autostart from where it matters, rather than hunting a setting. */
+.sb-exitauto {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  font-size: 10.5px;
+  border-radius: 7px;
+  border: 1px solid var(--sel-line);
+  background: var(--raised);
+  color: var(--up);
+  cursor: pointer;
+}
+
+/* History, from the header. It was three taps into Settings, which is where
+   nobody looks after a position has closed itself. The dot is the point: it
+   says something happened without saying what, which is enough to make
+   somebody open it. */
+.sb-bell {
+  position: relative;
+  height: 38px;
+  width: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  background: var(--surface-lift);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sb-bell.on { border-color: var(--blue); background: var(--raised); }
+.sb-belldot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--err);
+  box-shadow: 0 0 0 2px var(--surface-lift);
+}
+
+/* Two glyph buttons that never centred their glyph.
+   Both set a width and a height and then left the character to the browser's
+   default button padding and line box, which put it a pixel or two up and to
+   the left — enough to read as sloppy on a circle. A grid with centred items,
+   no padding, and a line-height of 1 leaves nothing to drift. */
+.sb-flip, .sb-gear {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+}
+/* `.sb-flip` sat between the two amount boxes on `margin: -9px auto`, which
+   centres the button itself — it says nothing about the arrow inside it. */
+.sb-flip { margin: -9px auto; }
+
+/* The result of emptying a wallet, said plainly. It used to render as dim
+   text among the explanations, so a sweep that worked looked identical to one
+   that had not been pressed — and pressing again is the obvious response. */
+.sb-sweptbox {
+  border: 1px solid var(--sel-line);
+  border-radius: 9px;
+  background: var(--raised);
+  padding: 10px;
+  margin: 9px 0;
+}
+.sb-sweptbox > b { display: block; font-size: 12px; color: var(--up); margin-bottom: 6px; }
+.sb-sweptbox .sb-lmkeep { margin: 8px 0 0; }
+
+/* The notifications page. Its own screen, opened from the bell, because
+   Settings is where you go to change something and this is where you go to
+   find out what happened. */
+.sb-nothead { display: flex; align-items: center; gap: 8px; flex: none; }
+.sb-nothead .sb-title { flex: 1; margin: 0; }
+/* On-chain or not: the difference between something the app decided and
+   something that settled and cost money. */
+.sb-notdot {
+  width: 7px; height: 7px; border-radius: 999px;
+  background: var(--slate-bg); flex: none; margin-top: 5px;
+}
+.sb-notdot.chain { background: var(--up); }
+
+/* The folded sliver. It was one button filling its window, so every pixel
+   opened the rail and none of it could be grabbed — there was no way to move
+   it at all, let alone to the other edge. A strip at the top drags; the rest
+   still opens. */
+.sb-sliverwrap {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sb-slivergrip {
+  height: 16px; flex: none;
+  background: var(--sel);
+  cursor: grab;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+}
+.sb-slivergrip:active { cursor: grabbing; }
+.sb-sliverwrap.live .sb-slivergrip { background: var(--sell); }
+.sb-sliverwrap .sb-sliver { flex: 1; width: 100%; border-radius: 0; }
+
+/* The notifications list fills its page.
+   `.sb-hist` is capped at 46vh because inside a settings row it shares the
+   panel with every other row. On its own page there is nothing to share with,
+   and the cap left the list stopping two thirds of the way down with empty
+   rail beneath it. */
+.sb-notlist { flex: 1 1 auto; min-height: 0; max-height: none; }
+/* Header and footnote keep their height so the list gets the rest. Without
+   this they share the stretch and the list is short again for a new reason. */
+.sb-scroll > .sb-panel:last-child > .sb-nothead,
+.sb-scroll > .sb-panel:last-child > .sb-empty { flex: none; }
+
+/* The exit editor is a sheet now, so it inherits the sheet's frame. What it
+   still needs is for its two number fields to sit side by side without the
+   labels squeezing the inputs to nothing. */
+.sb-sheetbox .sb-exitrow { gap: 10px; }
+.sb-sheetbox .sb-exitrow label { flex: 1; min-width: 0; }
+.sb-sheetbox .sb-exitrow input { width: 100%; min-width: 0; }
+.sb-sheetbox .sb-exitwarn { margin-top: 4px; }
+
+/* The limit of what the portfolio knows, said where the portfolio is read.
+   Quieter than a warning — this is normal and permanent, not an incident —
+   but present, because the gap is invisible and costs money to discover. */
+.sb-holdnote {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--dimmer);
+}
+
+/* ===========================================================================
+   The setup screen, to the reference.
+
+   What was there was the rail's own furniture stretched to 600px: 11px body
+   text, pill buttons in the rail's secondary colour, and choices presented as
+   a stack of buttons where each one commits immediately. The reference asks
+   for something else - a page rather than a panel. Choices are shown as
+   selectable cards and rows, so the whole set is visible and picking one is
+   separate from acting on it; type is sized for reading at arm's length; and
+   each step ends in one primary action.
+
+   Scoped under `.sb-setupwide` throughout, so none of it reaches the rail.
+   =========================================================================== */
+
+.sb-setupwide .sb-first {
+  max-width: 560px;
+  padding: 28px 30px 26px;
+  border: 1px solid var(--line-soft);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--raised) 0%, var(--accent-ink) 55%, var(--accent-ink) 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px color-mix(in srgb, var(--accent) 4%, transparent);
+  gap: 0;
+}
+
+/* The brand, at the size it is drawn rather than as a line of body text. */
+.sb-setupwide .sb-firsthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sb-brand { display: flex; align-items: center; gap: 10px; }
+.sb-brand img { height: 30px; width: auto; display: block; }
+.sb-brandtext { display: flex; flex-direction: column; line-height: 1.05; }
+.sb-brandtext b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+.sb-brandtext span {
+  font-size: 7.5px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.sb-stepcount { font-size: 12px; color: var(--faint); font-weight: 600; }
+
+/* The rail of steps.
+
+   Numbered rather than ticked while you are on them, so "where am I" and "what
+   is left" are answerable without counting. A finished step keeps its number
+   and gains a tick beside it - replacing the number with the tick loses the
+   position, which is the thing the rail is for. */
+.sb-setupwide .sb-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.sb-setupwide .sb-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--slate);
+  background: none;
+  padding: 0;
+}
+.sb-setupwide .sb-stepdot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--slate);
+}
+.sb-setupwide .sb-steps li.done { color: var(--dimmer); }
+.sb-setupwide .sb-steps li.done .sb-stepdot {
+  border-color: var(--sel);
+  color: var(--accent);
+}
+.sb-setupwide .sb-steps li.here { color: var(--sel-ink); }
+.sb-setupwide .sb-steps li.here .sb-stepdot {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.sb-steptick { color: var(--accent); font-size: 11px; }
+
+/* The question, and one sentence saying what it is for. */
+.sb-setupwide .sb-title {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--sel-ink);
+  margin: 0 0 8px;
+}
+.sb-lede {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+/* Two choices, side by side, picked before they are acted on.
+
+   These were a stack of buttons where clicking either one did the thing. That
+   made "which of these am I choosing" and "do it now" the same gesture, and on
+   the wallet step the thing being done is irreversible. */
+.sb-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.sb-pickcard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--accent-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.14s, background 0.14s;
+}
+.sb-pickcard:hover { border-color: var(--sel-line); }
+.sb-pickcard.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.sb-pickicon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.sb-pickcard b { font-size: 13px; font-weight: 700; color: var(--ink); }
+.sb-pickcard span { font-size: 11px; line-height: 1.5; color: var(--faint); }
+
+/* A list of options, one of which is selected. Same shape for connections,
+   AI providers and anything else with more than two answers. */
+.sb-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.sb-opt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--accent-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.14s, background 0.14s;
+}
+.sb-opt:hover { border-color: var(--sel-line); }
+.sb-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.sb-opt:disabled { opacity: 0.45; cursor: default; }
+.sb-radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sel-line);
+}
+.sb-opt.on .sb-radio { border-color: var(--accent); }
+.sb-radio i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.14s;
+}
+.sb-opt.on .sb-radio i { transform: scale(1); }
+.sb-optmark { flex: none; display: grid; place-items: center; width: 22px; color: var(--faint); }
+.sb-opt.on .sb-optmark { color: var(--accent); }
+.sb-optmark img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; }
+.sb-opttext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sb-opttext b { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.sb-opttext span { font-size: 11px; line-height: 1.45; color: var(--faint); }
+.sb-badge {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.sb-badge.warnish { background: color-mix(in srgb, var(--warn) 13%, transparent); color: var(--warn); }
+.sb-badge.dimmed { background: rgba(255, 255, 255, 0.05); color: var(--faint); }
+
+/* What follows a selected option: a key to paste, a model to pick. Joined to
+   the row above so it reads as part of it rather than as the next question. */
+.sb-optbody {
+  margin: -14px 0 16px;
+  padding: 18px 14px 12px;
+  border: 1px solid var(--line-soft);
+  border-top: 0;
+  border-radius: 0 0 13px 13px;
+  background: var(--accent-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sb-optbody .sb-addr { height: 40px; }
+.sb-optbody .sb-why { margin: 0; }
+
+/* One limit: what it is on the left, the number and its unit on the right. */
+.sb-limits { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+.sb-limit {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--accent-ink);
+}
+.sb-limiticon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
+}
+.sb-limitname { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.sb-limitname em { font-style: normal; font-weight: 500; color: var(--dimmer); font-size: 11px; }
+.sb-limitfield {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 148px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.sb-limitfield input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sb-limitfield input:focus { outline: none; }
+.sb-limitunit {
+  flex: none;
+  padding: 0 11px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--line);
+  background: var(--surface-lift);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--faint);
+}
+
+/* The rules a password has to meet, in a box of their own so they read as the
+   requirement rather than as small print under the field. */
+.sb-rulebox {
+  margin: 0 0 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--accent-ink);
+}
+.sb-rulebox > b {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sb-setupwide .sb-rules { margin: 0; }
+.sb-setupwide .sb-rules li {
+  padding-left: 22px;
+  font-size: 11.5px;
+  line-height: 1.9;
+  color: var(--dimmer);
+}
+.sb-setupwide .sb-rules li::before { content: "\2713"; color: var(--slate); font-weight: 700; }
+.sb-setupwide .sb-rules li.ok { color: var(--ink); }
+.sb-setupwide .sb-rules li.ok::before { color: var(--accent); }
+
+/* Something worth knowing that is not a warning: how this works, where the key
+   goes. Bordered rather than coloured, so the warning style stays distinct. */
+.sb-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: var(--accent-ink);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--faint);
+}
+.sb-info svg { flex: none; margin-top: 1px; color: var(--accent); }
+
+/* The one line under the primary action. A promise, not an instruction. */
+.sb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 10.5px;
+  color: var(--accent);
+}
+.sb-foot.plain { color: var(--dimmer); }
+.sb-foot svg { flex: none; }
+
+/* The buttons. One primary per step, full width, with the arrow the reference
+   puts on it; anything else is quieter and does not compete with it.
+
+   The secondary was the rail's pink-on-maroon, which against this palette read
+   as a warning - three stacked buttons on the AI step, two of them apparently
+   dangerous. */
+.sb-setupwide .sb-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: var(--accent-ink);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--up) 18%, transparent);
+}
+.sb-setupwide .sb-primary:disabled { box-shadow: none; }
+.sb-setupwide .sb-secondary {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.sb-setupwide .sb-secondary:hover { border-color: var(--sel-line); color: var(--ink); }
+
+/* The minimise button, which is the only thing in the header that is not the
+   brand. Square and quiet - it is an escape hatch, not a step. */
+.sb-setupmin {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+.sb-setupmin:hover { border-color: var(--sel-line); color: var(--ink); }
+
+/* The same escape hatch on "starting" and "locked", beside the status word.
+   Smaller, because the lock screen sits in the narrow rail. */
+.sb-winbtns { display: flex; align-items: center; gap: 6px; }
+.sb-winbtns .sb-setupmin { width: 24px; height: 24px; border-radius: 7px; }
+.sb-winbtns .dim { margin-right: 2px; }
+
+/* The wallet drawing.
+
+   Not decoration for its own sake: the step it sits on is the one where people
+   are asked to make a key and told it cannot be recovered, and a wall of text
+   is where that sentence gets skimmed. Drawn inline rather than shipped as an
+   image so it takes the palette and stays sharp at any scale. */
+.sb-art { display: block; width: 100%; max-width: 290px; margin: 2px auto 18px; }
+
+/* Fields, at the size of the rest of this page. */
+.sb-setupwide .sb-addr {
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 13px;
+}
+.sb-setupwide .sb-addr:focus { border-color: var(--accent); outline: none; }
+.sb-setupwide .sb-secret { position: relative; margin-bottom: 10px; }
+.sb-setupwide .sb-secret .sb-addr { padding-left: 40px; padding-right: 44px; }
+.sb-secretlock {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--slate);
+  pointer-events: none;
+  z-index: 1;
+}
+.sb-setupwide .sb-secret button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--slate);
+  cursor: pointer;
+}
+.sb-setupwide .sb-secret button:hover { color: var(--accent); }
+
+@media (max-width: 560px) {
+  /* Not 12: the review card is capped at 560 and the window is sized to it, so
+     this rule fires on the exact screen it was meant to spare and puts the
+     border back that the rest of this change removed. */
+  .sb-setupwide { padding: 0; }
+  .sb-setupwide .sb-first { padding: 20px 18px; }
+  .sb-pick { grid-template-columns: 1fr; }
+  .sb-limit { flex-wrap: wrap; }
+  .sb-limitfield { width: 100%; }
+}
+
+/* The lock glyph belongs to the setup page's field, not the rail's. */
+.sb-secretlock { display: none; }
+.sb-setupwide .sb-secretlock { display: block; }
+
+/* The models this machine can run, as a list rather than a dropdown.
+
+   It was a native `<select>`. A native dropdown on Windows paints its own
+   popup in the system colours, so a list of models in a dark teal page opened
+   as a white-grey menu, and every model was reduced to one line of run-on
+   text with no room to say what it is or how it will behave here. The facts
+   that matter - will it fit, will it run on the card, how big is the download,
+   is it already here - are the ones a single line has to drop first. */
+.sb-mdls { display: flex; flex-direction: column; gap: 7px; }
+.sb-mdl {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--accent-ink);
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.sb-mdl:hover { border-color: var(--sel-line); }
+.sb-mdl.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* Out of reach, and saying so with the background rather than only in words.
+   Still rendered: "what could this machine run if it had more memory" is a
+   fair question, and hiding the answer makes the list look arbitrarily short. */
+.sb-mdl.over {
+  background: var(--accent-ink);
+  border-color: var(--raised);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.sb-mdl.over .sb-mdlname b { color: var(--dimmer); }
+.sb-mdl.over .sb-mdlblurb { color: var(--slate); }
+
+.sb-mdlname { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.sb-mdlname b { font-size: 13px; font-weight: 700; color: var(--ink); }
+.sb-mdltier {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--faint);
+}
+.sb-mdlblurb { margin: 5px 0 7px; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+
+/* The facts, one chip each, colour carrying the verdict so the row is
+   readable without being read. */
+.sb-mdlfacts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--faint);
+}
+.sb-chip.good { background: color-mix(in srgb, var(--up) 14%, transparent); color: var(--up); }
+.sb-chip.tight { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn-dim); }
+.sb-chip.over { background: rgba(255, 255, 255, 0.04); color: var(--dimmer); }
+.sb-chip.here { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+.sb-chip.best {
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* A download in progress, in the row that started it. The bar is there
+   because a percentage alone does not show whether anything is still moving:
+   a stalled pull and a slow one read identically until you watch the fill. */
+.sb-mdlbar {
+  height: 5px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.sb-mdlbar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--blue));
+  transition: width 0.25s ease;
+}
+.sb-mdlprog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+/* What this machine is, so the verdicts above have something to stand on. */
+.sb-rig {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  color: var(--dimmer);
+}
+.sb-rig b { color: var(--faint); font-weight: 600; }
+.sb-mdlblurb { display: block; }
+/* These sit inside a <button>, so they are spans rather than divs — a <p> or
+   a <div> in a button is not phrasing content and the browser closes the
+   button early to recover from it. They still need to lay out as blocks. */
+.sb-mdlname, .sb-mdlfacts, .sb-mdlprog { display: flex; }
+.sb-mdlbar { display: block; }
+
+/* ===========================================================================
+   The cover page.
+
+   Two columns at full width, one when the window is narrow enough that a
+   70px headline beside a product shot would be two things fighting for the
+   same 300 pixels. Measurements follow the reference; the palette is the one
+   the rest of the app already uses, so the page and the app it opens are
+   recognisably the same product.
+   =========================================================================== */
+.kv-cover {
+  position: relative;
+  width: 100%;
+  max-width: 1460px;
+  min-height: min(880px, 94vh);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  /* Three cells, not two with a bar floating over them. The footer used to be
+     `position: absolute; bottom: 22px` spanning the full width, which put it
+     underneath the networks panel - the two only miss each other at the exact
+     height the reference was drawn at. */
+  grid-template-rows: 1fr auto;
+  border: 1px solid var(--sel);
+  border-radius: 28px;
+  background: linear-gradient(115deg, var(--bg), var(--bg));
+  box-shadow: 0 35px 120px rgba(0, 0, 0, 0.67), inset 0 0 0 1px color-mix(in srgb, var(--accent) 2%, transparent);
+  overflow: hidden;
+}
+.kv-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 0 46%,
+    color-mix(in srgb, var(--accent) 2%, transparent) 46% 47%,
+    transparent 47% 100%
+  );
+}
+.kv-covermin { position: absolute; right: 22px; top: 20px; z-index: 20; width: 38px; height: 38px; }
+
+/* Everything on this page is a size down from the reference.
+   
+   The reference is a 1460x900 poster. This opens in a 1240-wide window that is
+   also capped at the screen height less 120, and at the poster's measurements
+   the left column ran past the bottom edge - the Get started button and the
+   line under it were cut off, and the networks panel was below the fold
+   entirely. A cover whose call to action cannot be seen is not a cover. */
+.kv-left { padding: 32px 24px 26px 40px; position: relative; z-index: 2; }
+/* The artwork column lays itself out.
+
+   The reference pins the product shot and the networks panel to the bottom
+   edge by arithmetic - `bottom: 145px` under a `height: 465px` under a
+   `min-height: 900px` - which is exact at the height it was drawn for and
+   wrong at every other. The setup window is 900 tall, or whatever the screen
+   allows minus 120, so on a 768px display the terminal's top would have
+   climbed to meet the bull and the two would have sat on top of each other.
+
+   Only the decoration stays absolute: the glow, the bull and the slogan are
+   behind everything and are meant to overlap. The panels are in flow, so the
+   column cannot fold into itself however short it gets. */
+.kv-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 34px 28px 24px 8px;
+  min-width: 0;
+}
+
+.kv-brand { display: flex; align-items: center; gap: 14px; }
+.kv-bull { width: 56px; height: 56px; object-fit: contain; }
+.kv-word { width: 208px; height: auto; object-fit: contain; }
+
+.kv-trust {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 6px 12px;
+  border: 1px solid var(--sel-line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.kv-trust i { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+
+.kv-h1 {
+  margin: 18px 0 14px;
+  font-size: 44px;
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.052em;
+  color: var(--ink);
+}
+.kv-h1 em { font-style: normal; color: var(--accent); }
+.kv-intro { max-width: 520px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+.kv-benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0; }
+.kv-benefits > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface-lift) 72%, transparent);
+}
+.kv-benefits > div:last-child { grid-column: 1 / -1; }
+.kv-bicon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--up);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--accent);
+}
+.kv-benefits p { margin: 0; }
+.kv-benefits b { display: block; font-size: 12px; color: var(--ink); }
+.kv-benefits small { display: block; margin-top: 2px; color: var(--faint); font-size: 10px; line-height: 1.35; }
+
+.kv-start {
+  width: min(380px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 14.5px;
+  cursor: pointer;
+  box-shadow: 0 14px 38px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.kv-start:hover { filter: brightness(1.06); }
+.kv-micro { margin-top: 10px; color: var(--faint); font-size: 10px; }
+
+/* The artwork side. */
+.kv-glow {
+  position: absolute;
+  right: 10%;
+  top: 7%;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  filter: blur(70px);
+  pointer-events: none;
+}
+.kv-hero {
+  position: absolute;
+  /* Held clear of the slogan's column rather than centred on the panel.
+     At `right: 13%` the horns ran straight through "BETTER TRADES BRIGHTER
+     TOMORROW", which is not the overlap the reference has - there the two are
+     side by side with the width to do it. This window is 220px narrower, so
+     the bull gives up that width instead of sharing it. */
+  right: 25%;
+  top: 40px;
+  width: 32%;
+  max-width: 215px;
+  /* Sized so that only the base of the drawing falls behind the product shot.
+     The column's free height is whatever the left side does not use, which is
+     about 180px here — a bull taller than that stops reading as depth and
+     starts reading as a panel dropped on top of a picture. */
+  max-height: 20vh;
+  object-fit: contain;
+  opacity: 0.96;
+  filter: drop-shadow(0 0 35px color-mix(in srgb, var(--accent) 23%, transparent));
+  pointer-events: none;
+}
+.kv-slogan {
+  position: absolute;
+  right: 8px;
+  top: 34px;
+  max-width: 128px;
+  transform: rotate(-3deg);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* The product shot. Every number in it is drawn, not fetched. */
+.kv-term {
+  /* Pushed to the bottom of the column by the free space above it rather than
+     by a measurement from the bottom edge, and given a floor so it cannot be
+     squeezed into a line and a half on a short screen. */
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  flex: 0 1 330px;
+  min-height: 240px;
+  border: 1px solid var(--sel-line);
+  border-radius: 18px;
+  background: var(--accent-ink);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.7), 0 0 32px color-mix(in srgb, var(--up) 9%, transparent);
+  transform: perspective(1200px) rotateY(-2deg) rotateX(1deg);
+  overflow: hidden;
+}
+.kv-termtop {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.kv-minibrand { display: flex; align-items: center; gap: 6px; }
+.kv-minibrand img { width: 24px; height: 24px; object-fit: contain; }
+.kv-minibrand b { font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink); }
+.kv-minisearch {
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--dimmer);
+  font-size: 9px;
+}
+.kv-preview {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--sel);
+  background: var(--raised);
+  color: var(--faint);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kv-termbody { height: calc(100% - 44px); display: grid; grid-template-columns: 44px 1fr 170px; }
+.kv-minirail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 5px;
+  border-right: 1px solid var(--line-soft);
+}
+.kv-minirail span {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--dimmer);
+}
+.kv-minirail span.on { background: var(--line-soft); color: var(--accent); }
+.kv-minimarket { padding: 12px; min-width: 0; display: flex; flex-direction: column; }
+.kv-minihead { display: flex; justify-content: space-between; align-items: flex-end; }
+.kv-minihead small { display: block; color: var(--dimmer); font-size: 8px; }
+.kv-minihead strong { font-size: 18px; font-weight: 700; color: var(--ink); }
+.kv-minihead b { color: var(--up); font-size: 9px; }
+.kv-minichart { flex: 1; width: 100%; min-height: 0; margin-top: 6px; }
+.kv-fill { fill: url(#kv-area); }
+.kv-line { fill: none; stroke: var(--up); stroke-width: 3; }
+.kv-ministats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.kv-ministats span { padding: 7px; border-right: 1px solid var(--line-soft); }
+.kv-ministats span:last-child { border-right: 0; }
+.kv-ministats small { display: block; color: var(--dimmer); font-size: 7.5px; }
+.kv-ministats b { font-size: 9.5px; color: var(--ink); }
+.kv-miniai {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-left: 1px solid var(--line-soft);
+  background: var(--surface-lift);
+}
+.kv-aititle { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; color: var(--ink); }
+.kv-aititle svg { color: var(--accent); }
+.kv-aibox {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.kv-aibox small { color: var(--dimmer); font-size: 8px; }
+.kv-aibox b { color: var(--up); font-size: 9px; }
+.kv-aibtn {
+  padding: 8px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 8.5px;
+  font-weight: 800;
+  text-align: center;
+}
+.kv-ask {
+  margin-top: auto;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--dimmer);
+  font-size: 8px;
+}
+
+/* A chain's icon, wherever it is drawn.
+   
+   Loaded from Sidebar.css rather than duplicated into Trading.css because
+   main.tsx imports this sheet for the whole document, dock window included,
+   and Trading.css lands in the same document alongside it. */
+.kv-chainicon {
+  flex: none;
+  border-radius: 50%;
+  object-fit: contain;
+  vertical-align: middle;
+}
+/* The fallback, for a chain with no artwork yet. Its colour and its letters
+   come from `chains.rs` with the chain, so it is complete the day the chain is
+   added rather than the day somebody remembers to draw a logo. */
+.kv-chainbadge {
+  display: inline-grid;
+  place-items: center;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  /* A hairline, so a dark accent still reads as a disc against a dark panel. */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-sizing: border-box;
+  line-height: 1;
+}
+.kv-netrow .kv-chainbadge { margin: 0 auto; }
+
+.kv-nets {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  align-self: stretch;
+  padding: 13px 16px;
+  border: 1px solid var(--sel);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface-lift) 90%, transparent);
+}
+.kv-nets > b { font-size: 9px; color: var(--muted); letter-spacing: 0.04em; }
+/* A row of chains, not a row of gaps.
+   
+   `flex: 1 1 60px` divided the panel between however many chains there were,
+   so six of them sat a hand's width apart with the logos marooned in the
+   middle of their own columns. They are a set; they read as one when they are
+   next to each other. */
+.kv-netrow { display: flex; gap: 4px; margin-top: 9px; flex-wrap: wrap; }
+.kv-netrow > span { flex: none; width: 60px; text-align: center; }
+.kv-netrow img,
+.kv-netrow i {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: contain;
+  background: var(--up-soft);
+  border: 1px solid var(--sel);
+  color: var(--accent);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.kv-netrow small { display: block; margin-top: 4px; color: var(--faint); font-size: 8px; line-height: 1.25; }
+
+/* The ones that are not here yet, said plainly. A row that stops at six looks
+   like the list; a row that ends in "more coming" looks like a roadmap. */
+.kv-netrow > span.soon i { background: var(--surface-lift); border-style: dashed; color: var(--dimmer); }
+.kv-netrow > span.soon small { color: var(--dimmer); }
+
+.kv-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 34px 18px 52px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--dimmer);
+  font-size: 9.5px;
+  pointer-events: none;
+}
+.kv-bottom span { display: flex; align-items: center; gap: 6px; }
+.kv-bottom > i { width: 1px; height: 11px; background: var(--line); }
+.kv-future { margin-left: auto; color: var(--faint); }
+
+/* One column once the headline and the product shot stop fitting side by
+   side. The artwork stays, smaller, because it is the reason the page reads
+   as a cover rather than as a form with a picture on it. */
+@media (max-width: 1100px) {
+  .kv-cover { grid-template-columns: 1fr; min-height: 0; }
+  .kv-right { padding: 200px 30px 30px; }
+  .kv-left { padding: 34px 34px 30px; }
+  .kv-h1 { font-size: 46px; }
+  .kv-hero { width: 300px; right: 30px; top: 10px; max-height: none; }
+  .kv-term { flex-basis: 400px; }
+  .kv-bottom { flex-wrap: wrap; padding: 12px 30px 20px; }
+  .kv-future { margin-left: 0; width: 100%; }
+}
+@media (max-width: 760px) {
+  .kv-cover { border-radius: 18px; }
+  .kv-left { padding: 26px 20px 30px; }
+  .kv-bull { width: 56px; height: 56px; }
+  .kv-word { width: 200px; }
+  .kv-h1 { font-size: 34px; }
+  .kv-benefits { grid-template-columns: 1fr; }
+  .kv-benefits > div:last-child { grid-column: auto; }
+  /* The bull moves above the panels instead of behind them: at this width
+     there is no column left for it to sit beside. */
+  .kv-right { padding: 20px 18px 24px; }
+  .kv-hero { position: static; width: 190px; margin: 0 auto 6px; max-height: none; }
+  .kv-slogan { position: static; text-align: center; transform: none; margin-bottom: 6px; }
+  .kv-term { flex-basis: 340px; min-height: 260px; margin-top: 0; }
+  .kv-termbody { grid-template-columns: 40px 1fr; }
+  .kv-miniai { display: none; }
+  .kv-bottom { padding: 12px 18px 16px; }
+}
+
+/* The cover sits in the same fixed overlay the wizard does, which is a flex
+   column — so it needs the same `flex: none` for `margin: auto` to centre it
+   rather than stretch it. */
+.sb-setupwide .kv-cover { flex: none; }
+
+/* ===========================================================================
+   The setup shell: the brand on the left, the step on the right.
+
+   Six screens of questions with nothing else on them is six screens of an
+   installer. The panel is what says which application is asking, and it does
+   not change between steps, so the only thing that moves is the answer being
+   asked for.
+   =========================================================================== */
+.sb-setupwide .sb-shell {
+  /* The only thing on screen, so the shadow is doing the work the window
+     frame used to: it is what tells the eye where the app stops and the
+     desktop begins. */
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px color-mix(in srgb, var(--accent) 6%, transparent);
+  display: grid;
+  /* The panel was 300 of 1080 — 28% — and the logo inside it was smaller
+     than the headline beside it. The brand is the only thing on this screen
+     that says which application is asking, so it gets a third of the width
+     and the artwork gets drawn at a size that reads as a mark rather than as
+     an icon. */
+  grid-template-columns: 370px 1fr;
+  max-width: 1040px;
+  padding: 0;
+  overflow: hidden;
+}
+.sb-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px 22px;
+  border-right: 1px solid var(--line-soft);
+  background: radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 58%),
+    linear-gradient(180deg, var(--surface-lift), var(--accent-ink));
+  text-align: center;
+}
+.sb-sidebull {
+  width: 128px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 30px color-mix(in srgb, var(--accent) 32%, transparent));
+}
+.sb-sideword { font-size: 26px; font-weight: 800; letter-spacing: 0.06em; color: var(--ink); margin-top: -2px; }
+.sb-sideword i { font-style: normal; color: var(--accent); }
+.sb-sidetitle {
+  margin: 10px 0 2px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sb-sidetitle em { font-style: normal; color: var(--accent); }
+
+/* One under the other rather than two by two.
+   
+   Two by two left a band of empty panel under them and forced each claim onto
+   two cramped lines. In a column each is a row — mark, claim, qualifier — which
+   reads left to right like a sentence and uses the height that was going
+   spare. */
+.sb-sidefeats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+}
+.sb-sidefeats > div {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface-lift) 60%, transparent);
+  text-align: left;
+}
+.sb-sidefeats > div > span:last-child { min-width: 0; }
+.sb-sideicon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--up);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--accent);
+}
+.sb-sidefeats b { display: block; font-size: 12px; line-height: 1.3; color: var(--ink); }
+.sb-sidefeats small { display: block; margin-top: 2px; font-size: 10px; color: var(--faint); }
+/* The line break that stacked "Your keys," over "your control" is there for a
+   narrow column; in a row it just makes every card two lines tall. */
+.sb-sidefeats b br { display: none; }
+.sb-sidefeats b br + * { margin-left: 0; }
+.sb-sidefoot {
+  margin: auto 0 0;
+  padding-top: 18px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  color: var(--dimmer);
+}
+
+.sb-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 26px 22px;
+}
+
+/* The step rail moves into the header of the right panel, and becomes the
+   joined-circles form the reference uses: a number in a ring, a label under
+   it, a line to the next one. */
+.sb-setupwide .sb-firsthead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sb-setupwide .sb-steps {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.sb-setupwide .sb-steps li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--slate);
+  background: none;
+}
+/* The line joining one step to the next, drawn from the circle's own row so it
+   cannot drift away from it when the labels wrap. */
+.sb-setupwide .sb-steps li::after {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: calc(50% + 15px);
+  right: calc(-50% + 15px);
+  height: 1.5px;
+  background: var(--line);
+}
+.sb-setupwide .sb-steps li:last-child::after { display: none; }
+.sb-setupwide .sb-steps li.done::after { background: var(--accent); }
+.sb-setupwide .sb-stepdot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--accent-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--slate);
+}
+.sb-setupwide .sb-steplabel { white-space: nowrap; }
+.sb-setupwide .sb-steps li.done { color: var(--dimmer); }
+.sb-setupwide .sb-steps li.done .sb-stepdot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sb-setupwide .sb-steps li.here { color: var(--accent); }
+.sb-setupwide .sb-steps li.here .sb-stepdot {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+/* The tick is redundant once the ring itself goes teal, and at this size it
+   would not be legible anyway. */
+.sb-steptick { display: none; }
+.sb-setupwide .sb-stepcount { flex: none; padding-top: 3px; }
+
+/* ===========================================================================
+   The acceptance screen.
+   =========================================================================== */
+.kv-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.kv-steptitle {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--sel-ink);
+}
+
+/* The five things worth knowing, one per row. Cards rather than a list
+   because each is a separate idea, and a bulleted paragraph of five risks is
+   read as one blur of risk. */
+.kv-points { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.kv-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: var(--accent-ink);
+}
+/* Amber for the one about losing money, and nowhere else. Red is kept for an
+   actually destructive action, and a screen where everything is alarming is a
+   screen where nothing is. */
+.kv-point.warn { border-color: var(--err-line); background: var(--accent-ink); }
+.kv-point.warn .kv-pointicon { color: var(--warn); }
+.kv-pointicon { flex: none; color: var(--accent); padding-top: 1px; }
+.kv-pointtext { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.kv-pointtext b { font-size: 12px; font-weight: 700; color: var(--ink); }
+.kv-pointtext span { font-size: 10.5px; line-height: 1.45; color: var(--faint); }
+
+/* The consents. Three boxes, none of them ticked, each standing for one thing.
+   A single box covering all three would be one click meaning three. */
+.kv-consents { display: flex; flex-direction: column; gap: 0; margin-bottom: 14px; }
+.kv-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 4px;
+  cursor: pointer;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.kv-consent input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.kv-consent > span { flex: 1; min-width: 0; }
+.kv-doclink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.kv-doclink:hover { color: var(--accent); }
+.kv-viewdoc {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.kv-viewdoc:hover { color: var(--link); }
+
+/* The document itself, over the top of the screen that asked about it. */
+.kv-docwrap {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 26px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(2px);
+}
+.kv-doc {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--accent-ink);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.kv-dochead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.kv-dochead b { font-size: 14px; color: var(--ink); }
+.kv-dochead .dim { font-size: 11px; margin-right: auto; }
+.kv-docbody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.kv-docbody h2 { margin: 0 0 4px; font-size: 17px; color: var(--sel-ink); }
+.kv-docbody h3 { margin: 20px 0 4px; font-size: 13px; color: var(--accent); }
+.kv-docbody p { margin: 0 0 9px; }
+.kv-docnote { color: var(--dimmer); font-size: 11px; }
+.kv-docfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.kv-docfoot .dim { font-size: 10px; font-family: ui-monospace, monospace; }
+.kv-docfoot .sb-secondary { height: 34px; padding: 0 18px; }
+
+/* One column once the panel and the questions stop fitting side by side. The
+   brand panel keeps the logo and the line under it and drops the tiles, which
+   are the part that only earns its space when there is space. */
+@media (max-width: 900px) {
+  .sb-setupwide .sb-shell { grid-template-columns: 1fr; }
+  .sb-side { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 12px; padding: 16px 20px; border-right: 0; border-bottom: 1px solid var(--line-soft); text-align: left; }
+  .sb-sidebull { width: 54px; }
+  .sb-sideword { font-size: 18px; margin: 0; align-self: center; }
+  .sb-sidetitle, .sb-sidefeats, .sb-sidefoot { display: none; }
+  .sb-main { padding: 18px 20px 22px; }
+  .kv-steptitle { font-size: 22px; }
+  .sb-setupwide .sb-steplabel { display: none; }
+}
+
+/* What has been accepted before, on the screen that records it. A consent
+   record the user cannot read is one they have to take on trust, which is the
+   opposite of the point. Absent on a first run, when there is nothing to say. */
+.kv-history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: var(--accent-ink);
+}
+.kv-history > b { font-size: 10.5px; color: var(--faint); font-weight: 600; }
+.kv-history > span { font-size: 10.5px; color: var(--dimmer); }
+
+/* A question in a reply, answered by pressing one of its answers. The buttons
+   wrap rather than scroll: there are two or three chains, not twenty, and a
+   row that scrolls hides the choice it exists to offer. */
+.sb-chainpick { flex-wrap: wrap; }
+.sb-chainpick .sb-buy { flex: 1 1 auto; }
+
+/* In its own window, the rail is the window.
+
+   `.sb` is a fixed 380 because that is its width as a panel inside the
+   workspace. In the dock window it is the only thing there, and a window that
+   ends up wider than 380 — restored from a stale geometry, or mid-resize —
+   showed 380 pixels of rail and the rest as a hole, because this window is
+   transparent. Filling it makes a wrong size look wrong rather than look like
+   the app failing to start.
+
+   `#root > .sb` matches only the dock window: inside the workspace the rail is
+   nested under the layout, so it keeps its 380. */
+#root > .sb { width: 100%; }
+
+/* Inside the workspace the grid column decides the width, so the rail takes
+   all of it and none of its children may veto that. `min-width: 0` is the part
+   that matters: without it a grid item refuses to shrink below its content,
+   which is how one long sentence came to set the width of the whole panel. */
+.app > .sb { width: 100%; min-width: 0; }
+.app > .sb * { min-width: 0; }
+/* And the sentence itself wraps rather than insisting. */
+.sb p, .sb .sb-empty, .sb .dim { overflow-wrap: anywhere; }
+
+
+
+/* The Terms and Privacy documents, in Settings. */
+.sb-legal { display: flex; flex-direction: column; gap: 10px; }
+.sb-legaldoc {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--accent-ink);
+}
+.sb-legaltop { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sb-legaltop b { font-size: 12.5px; color: var(--ink); }
+.sb-legalpair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.sb-legalpair > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sb-legalpair small { font-size: 9.5px; color: var(--dimmer); }
+.sb-legalpair code {
+  display: block;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: var(--bg);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A settings group that folds.
+
+   The head was a div; it is a button now, because it does something. Kept
+   looking identical — the caret is the only thing added, and it says which way
+   pressing it will go rather than which state the section is in. */
+.sb-sechead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.sb-sechead .dim { margin-left: auto; }
+.sb-seccaret {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dimmer);
+}
+.sb-sechead:hover .sb-seccaret { color: var(--accent); }
+/* A shut group is a heading and nothing else, so it loses the padding that was
+   holding room for rows that are no longer drawn. */
+.sb-sec.shut { padding-bottom: 2px; }
+.sb-sec.shut .sb-sechead { padding-bottom: 0; }
+
+/* The cover's close, beside its minimise. */
+.kv-coverclose { position: absolute; right: 68px; top: 20px; z-index: 20; width: 38px; height: 38px; }
+
+/* The two things you can do with a document: check it, or read it. */
+.sb-legalacts { display: flex; gap: 6px; margin-top: 10px; }
+.sb-legalacts .sb-msgchart { flex: 1; }
+
+/* The mode bar became two controls in one line: the label, which is the way to
+   the switch, and the fold. It keeps the button's appearance because it still
+   reads as one thing — only the targets are separate. */
+.sb-mode { display: flex; align-items: center; gap: 8px; padding: 0; }
+.sb-modelabel,
+.sb-modefold {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 7px 0 7px 11px;
+}
+.sb-modelabel { flex: 1; min-width: 0; text-align: left; display: flex; align-items: baseline; gap: 6px; }
+.sb-modefold { padding: 7px 11px 7px 0; color: var(--faint); }
+.sb-mode.live .sb-modefold { color: var(--err-ink); }
+/* Folded, the whole rule is the way back — it is four pixels tall and there is
+   nothing in it to aim at otherwise. */
+.sb-modefold.wide { flex: 1; padding: 0; height: 100%; }
+/* Named rather than implied. An arrow alone on the line that says LIVE reads
+   as "dismiss this", which is the opposite of what it does. */
+.sb-modego {
+  margin-left: auto;
+  padding-right: 2px;
+  font-size: 10px;
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The row you were sent to.
+
+   A ring and a brief pulse rather than a permanent colour: it answers "where
+   did that take me", and once answered it should stop competing with the
+   setting it was pointing at. */
+.sb-setrow.senthere {
+  border-radius: 9px;
+  animation: sb-sent 1s ease-in-out infinite;
+}
+/* A slow breath rather than a flash, and kept well below the text.
+   
+   The brightest point is 25% teal over the panel's own dark green. Text on it
+   stays well clear of the contrast floor — the label is near-white and the
+   value is a light teal, both against a background that is still mostly the
+   panel. A highlight that makes the thing it points at harder to read has
+   defeated itself, so the ceiling is set by that and not by how much it
+   catches the eye. The trough is lifted with it: at a one-second cycle, too
+   wide a gap between the two reads as a flicker rather than a breath. */
+@keyframes sb-sent {
+  0%,
+  100% {
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+    box-shadow: 0 0 0 1.5px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+}
+/* Anyone who has asked for less movement gets the ring and no pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .sb-setrow.senthere {
+    animation: none;
+    background: color-mix(in srgb, var(--accent) 17%, transparent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+}
+
+/* Tokens the chain knows about and the book does not.
+ *
+ * Set apart rather than blended in. These rows carry a balance and nothing
+ * else — no cost, no profit, no stop — and a list where the tracked and the
+ * merely-present look identical invites the assumption that the engine is
+ * watching both. The heading says which is which; the tint means the eye does
+ * not have to read it twice. */
+.sb-scanrow { margin-top: 10px; }
+.sb-scanrow > button { font-size: 12px; }
+.sb-scannote {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+.sb-foundhead {
+  margin-top: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+  opacity: 0.72;
+}
+.sb-foundrow {
+  /* Faint, not loud. These are the user's own tokens, not a warning. */
+  background: color-mix(in srgb, var(--line) 14%, transparent);
+  border-radius: 8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  margin-top: 4px;
+  border-bottom: 0;
+}
+
+/* The dust floor, offered where the decision is made. */
+.sb-dustrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 2px 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sb-dustrow input { margin-top: 2px; flex: none; }
+.sb-dustrow small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.72;
+}
+
+/* The "show the small ones" control. Quiet: it is an escape hatch, not a
+ * thing to do. */
+.sb-smalltoggle {
+  margin-top: 8px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.sb-foundrow .sb-actions { margin-top: 7px; }
+
+/* Choosing how a level is expressed. */
+.sb-exitmode { margin-bottom: 10px; }
+.sb-exitmode button:disabled { opacity: 0.4; cursor: not-allowed; }
+.sb-exitinput i.pre {
+  font-style: normal;
+  opacity: 0.7;
+  margin-right: 2px;
+}
+.sb-exitnow {
+  margin: 6px 2px 0;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+/* When a message happened. Quiet — it is context for the text above it, not
+ * a thing to read first. */
+.sb-msgtime {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+
+
+/* ==========================================================================
+   Holdings: the data first, the controls on demand
+   ==========================================================================
+
+   Fifteen holdings drew thirty buttons - a Sell and a Levels under every row,
+   each full width and full contrast, whether or not anybody was about to press
+   one. The list is read far more often than it is acted on, so what it is for
+   was buried under what can be done with it.
+
+   The row is now the control. Click it and its actions appear; click another
+   and the first closes. Nothing is removed - every button is one press further
+   away than it was, and the list is legible at a glance for the first time. */
+.sb-asset > .sb-atop {
+  cursor: pointer;
+  border-radius: 10px;
+  /* The press target is the whole row, so it needs its own padding rather than
+     relying on the row's. */
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition: background 0.12s;
+}
+.sb-asset > .sb-atop:hover { background: var(--raised); }
+.sb-asset > .sb-atop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* A quiet mark that there is something behind the row, so the affordance is
+   discoverable without a chevron on every line shouting about itself. */
+.sb-asset > .sb-atop::after {
+  content: "";
+  flex: none;
+  width: 5px; height: 5px;
+  margin-left: 2px;
+  border-right: 1.5px solid var(--dimmer);
+  border-bottom: 1.5px solid var(--dimmer);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s, border-color 0.15s;
+}
+.sb-asset.open > .sb-atop::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+  border-color: var(--accent);
+}
+
+.sb-asset .sb-actions { display: none; }
+.sb-asset.open .sb-actions {
+  display: grid;
+  /* Animated open rather than appearing, because a row that grows by 40px
+     under the pointer moves everything below it and the eye loses its place. */
+  animation: sb-reveal 0.14s ease-out;
+}
+@keyframes sb-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-asset.open .sb-actions { animation: none; }
+}
+
+/* ==========================================================================
+   The token list's Buy, on the same principle
+   ==========================================================================
+
+   A column of Buy buttons down a list of things you have not chosen yet is a
+   column of invitations to spend money by accident. The row opens first; the
+   button is inside what opens. */
+.sb-row .sb-buy { display: none; }
+.sb-row.open .sb-buy { display: inline-flex; animation: sb-reveal 0.14s ease-out; }
+.sb-row > .sb-rmain { cursor: pointer; }
+
+/* ==========================================================================
+   The bottom nav
+   ==========================================================================
+
+   Four words in a row with nothing to say which one you are on, and nothing
+   to say they were pressable at all. They are the app's only navigation, and
+   they read as a caption. */
+.sb-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.sb-tabs button {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 6px 4px 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--faint);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.sb-tabs button:hover { background: var(--raised); color: var(--ink); }
+.sb-tabs button.on {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--link);
+  font-weight: 700;
+}
+.sb-tabs svg { width: 18px; height: 18px; flex: none; }
+.sb-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sb-refreshpick { background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 3px 6px; font: inherit; font-size: 11.5px; }
+
+
+/* ---- BotBun: the rail in the control-room look -------------------- */
+.sb { font-family: "Space Grotesk", system-ui, sans-serif; }
+:root:not([data-theme="light"]) .sb {
+  background:
+    radial-gradient(420px 260px at 90% -5%, rgba(184, 107, 255, 0.16), transparent 60%),
+    radial-gradient(380px 240px at 0% 0%, rgba(60, 240, 255, 0.10), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(60, 240, 255, 0.03) 0 1px, transparent 1px 36px),
+    repeating-linear-gradient(90deg, rgba(60, 240, 255, 0.03) 0 1px, transparent 1px 36px),
+    #04060b;
+  border-left-color: rgba(60, 240, 255, 0.16);
+}
+.sb-hex { flex: none; }
+.sb-lockup { font: 700 15px "Space Grotesk", sans-serif; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+.sb-lockup i { font-style: normal; color: #3cf0ff; }
+.sb-tabs button, .sb-tabs a { font-family: "Chakra Petch", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+
+/* The team strip */
+.ts { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid rgba(60, 240, 255, 0.2); background: linear-gradient(180deg, rgba(14, 22, 38, 0.9), rgba(8, 12, 22, 0.92));
+  box-shadow: 0 0 30px -14px rgba(60, 240, 255, 0.45); color: #e8f1ff; }
+.ts.halted { border-color: rgba(255, 92, 122, 0.55); box-shadow: 0 0 30px -12px rgba(255, 92, 122, 0.55); }
+.ts-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ts-hud { font: 600 10px "Chakra Petch", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #3cf0ff; }
+.ts.halted .ts-hud { color: #ff8fa4; }
+.ts-agents { display: flex; gap: 5px; margin-left: auto; }
+.ts-dot { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font: 700 10px "JetBrains Mono", monospace;
+  color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: rgba(0, 0, 0, 0.35); opacity: 0.55; }
+.ts-dot.on { opacity: 1; box-shadow: 0 0 12px -2px var(--c); animation: ts-pulse 1.6s ease-in-out infinite; }
+.ts-dot.paused, .ts-dot.offline { opacity: 0.35; }
+.ts-dot.stopped { color: #ff8fa4; border-color: rgba(255, 92, 122, 0.5); opacity: 0.8; }
+.ts-kill { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(255, 92, 122, 0.5); background: rgba(255, 92, 122, 0.08); color: #ff8fa4; }
+.ts-kill:disabled { opacity: 0.4; cursor: default; }
+.ts-task { flex: 1; min-width: 0; font-size: 12px; color: #c7d4e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-open { flex: none; border: 0; background: none; cursor: pointer; color: #3cf0ff;
+  font: 600 11px "Chakra Petch", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+@keyframes ts-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .ts-dot.on { animation: none; } }
+
+/* Withdrawal addresses */
+.sb-payees { display: flex; flex-direction: column; gap: 10px; }
+.sb-payees-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sb-payees-head > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sb-payees-head b { font-size: 0.9rem; color: var(--ink); }
+.sb-payees-head small { font-size: 11px; color: var(--faint); line-height: 1.45; }
+.sb-payees-addbtn { flex: none; padding: 7px 14px; white-space: nowrap; }
+.sb-payee-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--accent, #22d3ee) 45%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--accent, #22d3ee) 5%, transparent); }
+.sb-payee-formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.sb-payee-formgrid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sb-payee-formgrid label:first-child { grid-column: 1 / -1; }
+.sb-payee-formgrid span { font-size: 10.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
+.sb-payee-formgrid .sb-addr { margin: 0; height: 36px; }
+.sb-payee-formbtns { display: flex; justify-content: flex-end; gap: 8px; }
+.sb-payee-formbtns button { padding: 7px 16px; }
+.sb-payee-emptybox { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); border-radius: 10px; text-align: center; }
+.sb-payee-emptybox b { font-size: 0.85rem; }
+.sb-payee-emptybox span { font-size: 11px; color: var(--faint); }
+.sb-payee-list { display: flex; flex-direction: column; gap: 8px; }
+.sb-payee { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-left-width: 3px; border-radius: 10px; }
+.sb-payee.ok { border-left-color: var(--good, #22c55e); }
+.sb-payee.wait { border-left-color: var(--warn, #f59e0b); }
+.sb-payee.bad { border-color: var(--err, #ef4444); }
+.sb-payee-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sb-payee-top b { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-payee-pill { flex: none; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.sb-payee-pill.ok { color: var(--good, #22c55e); background: color-mix(in srgb, var(--good, #22c55e) 14%, transparent); }
+.sb-payee-pill.wait { color: var(--warn, #f59e0b); background: color-mix(in srgb, var(--warn, #f59e0b) 14%, transparent); }
+.sb-payee-pill.bad { color: var(--err, #ef4444); background: color-mix(in srgb, var(--err, #ef4444) 14%, transparent); }
+.sb-payee-addr { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb-payee-addr code { flex: 1; min-width: 0; font-size: 11.5px; color: var(--ink); opacity: .85; word-break: break-all; }
+.sb-payee-bar { height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; }
+.sb-payee-bar i { display: block; height: 100%; background: var(--warn, #f59e0b); }
+.sb-payee-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--faint); flex-wrap: wrap; }
+.sb-payee-confirm { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.sb-payee-mini { flex: none; font-size: 10.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--line) 90%, transparent); background: none; color: var(--ink); cursor: pointer; }
+.sb-payee-mini:hover { border-color: var(--accent, #22d3ee); }
+.sb-payee-mini.danger { color: var(--err, #ef4444); border-color: color-mix(in srgb, var(--err, #ef4444) 60%, transparent); }
+.sb-payee-note { font-size: 11px; color: var(--good, #22c55e); margin: 0; }
+.sb-payee-pick { display: flex; flex-direction: column; gap: 6px; }
+.sb-payee-to { font-size: 11px; opacity: .75; word-break: break-all; }
+/* The Settings page has room: labels on one line instead of a 62px column. */
+.kb-setbody .sb-setbtn { grid-template-columns: minmax(62px, max-content) 1fr 14px; }
+.kb-setbody .sb-setbtn > span:first-child { white-space: nowrap; }
+
+/* The BotBun wordmark, written as on the website: BOT in ink, BUN in cyan,
+   Unbounded 800. Doubled class so it wins over the size rules of each spot
+   (.kb-brand b, .sb-lockup, .sb-sideword), which keep setting the size. */
+.bb-word.bb-word {
+  font-family: "Unbounded", "Space Grotesk", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.bb-word.bb-word span { color: #3cf0ff; font-style: normal; }

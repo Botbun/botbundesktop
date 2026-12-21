@@ -1,0 +1,84 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BotBun",
+  "mainBinaryName": "botbun",
+  "version": "1.0.0",
+  "identifier": "app.botbun.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "BotBun",
+        "width": 1480,
+        "height": 920,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "center": true,
+        "visible": false
+      },
+      {
+        "label": "dock",
+        "url": "index.html#dock",
+        "title": "BotBun",
+        "width": 380,
+        "height": 800,
+        "minWidth": 30,
+        "resizable": true,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": false,
+        "shadow": true,
+        "visible": false,
+        "focus": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost; frame-src https://s.tradingview.com https://www.tradingview.com https://www.tradingview-widget.com https://s.tradingview-widget.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "BotBun",
+    "copyright": "Copyright (c) 2026 BotBun. MIT licensed.",
+    "category": "Finance",
+    "shortDescription": "Chart-rule trading agents for Hyperliquid perps, paper first",
+    "longDescription": "BotBun runs chart-rule agents on Hyperliquid perpetual markets: long, short, pairs and screeners, with a stop-loss on every trade. It starts on paper with live Hyperliquid prices.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE3RTc4Rjg5NjQ0MTRENzIKUldSeVRVRmtpWS9ucDVTcXdhVCtqajk4anY5TkVmOUl5eGJ4d09vT2NyKzdUVlJnMWdLV0JYZ28K",
+      "endpoints": [
+        "https://github.com/OWNER/REPO/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

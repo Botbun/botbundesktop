@@ -1,0 +1,79 @@
+[package]
+name = "botbun"
+version = "1.0.0"
+description = "BotBun — chart-rule agents for Hyperliquid perps"
+authors = ["BotBun"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "botbun_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Hyperliquid order signing: actions are MessagePack-encoded before hashing.
+rmp-serde = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "time", "net", "io-util", "sync"] }
+reqwest = { version = "0.12", features = ["json", "stream"] }
+futures-util = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+chrono = "0.4"
+zip = "2"
+base64 = "0.22"
+regex = "1"
+once_cell = "1"
+sysinfo = "0.32"
+tauri-plugin-notification = "2.3.3"
+tauri-plugin-autostart = "2.5.1"
+argon2 = { version = "0.5.3", features = ["std"] }
+
+# --- BotBun additions -------------------------------------------------------
+# `alloy`: the app password's key check (vaultkey.rs) and document hashes
+# (legal.rs).
+alloy = "2"
+hex = "0.4"
+# App password vault: argon2 (above) derives the key, aes-gcm seals the secret.
+aes-gcm = "0.10"
+rand = "0.8"
+sha2 = "0.10"
+qrcode = { version = "0.14.1", default-features = false, features = ["svg"] }
+# Phone link: TLS with the PC's own self-signed certificate (pinned by the phone).
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }
+# Phone approvals: ECDSA P-256 signatures from the phone's Android Keystore key.
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "pkcs8", "std"] }
+zeroize = "1.9.0"
+tauri-plugin-updater = "2.11.0"
+
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_System_Power",
+] }
+
+# macOS: the Keychain holds the key that seals stored secrets (crypto.rs), as
+# DPAPI does on Windows.
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+# Desktop only: there is no second instance to guard against on mobile.
+[target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
+tauri-plugin-single-instance = "2"
+
+# Dev builds only: unoptimised Argon2 turns a ~0.1s unlock into many seconds.
+# The vault parameters are unchanged; release builds were never affected.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
